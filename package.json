@@ -1,0 +1,11 @@
+{
+  "name": "lumen-abyss",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A mobile clicker game about a glowing jellyfish in the deep sea.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs"
+  }
+}

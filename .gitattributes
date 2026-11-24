@@ -1,0 +1,5 @@
+# Keep one line-ending style (LF) for all text files on every computer.
+* text=auto eol=lf
+
+# Images are binary: never touch their bytes.
+*.png binary
