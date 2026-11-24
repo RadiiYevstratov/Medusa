@@ -415,6 +415,16 @@ input{-webkit-user-select:text;user-select:text}
 .cs-pick b{margin-left:auto;font-family:var(--f-display);font-size:18px;color:var(--rc)}
 .cs-pick:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 
+/* secret 67 mode */
+#app.mode67{--glow:#ff7ad9;--violet:#b9ff5c;--spark:#fff06a}
+.card.secret{border-style:dashed;border-color:rgba(255,122,217,.35)}
+.ico.m67ico{font:700 17px/1 var(--f-display);color:#1a0b1e;background:linear-gradient(135deg,#ff7ad9,#b9ff5c);border:0}
+.btn.m67btn{background:linear-gradient(90deg,#ff7ad9,#b9ff5c);color:#1a0b1e;font-family:var(--f-display);letter-spacing:.06em;box-shadow:0 0 20px rgba(255,122,217,.35)}
+.chip.m67{background:linear-gradient(90deg,#ff7ad9,#b9ff5c);color:#1a0b1e;box-shadow:0 0 16px rgba(255,122,217,.45);font-weight:700}
+.toast.m67{border-color:rgba(255,122,217,.6)}
+.toast.m67 .t{background:linear-gradient(90deg,#ff7ad9,#b9ff5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lumens.lucky{color:#ffe1f6;text-shadow:0 0 26px #ff7ad9,0 0 8px #b9ff5c}
+
 /* moon + modal extras */
 .icon-btn.moon-btn{width:36px;height:36px}
 .icon-btn.moon-btn svg{width:22px;height:22px}
@@ -652,6 +662,13 @@ input{-webkit-user-select:text;user-select:text}
           <p class="next-zone" id="nextZone"></p>
           <h3 class="sec">Milestones <span id="achCount"></span></h3>
           <div class="achs" id="achs"></div>
+          <div class="card secret">
+            <div class="card-head">
+              <span class="ico m67ico" aria-hidden="true">67</span>
+              <div class="ch-txt"><div class="name" id="m67Name">???</div><div class="sub" id="m67Sub">Don’t press this.</div></div>
+              <button class="btn sm m67btn" id="m67Btn" type="button" aria-pressed="false">6 7</button>
+            </div>
+          </div>
           <p class="savenote" id="saveNote">Progress saves in this browser.</p>
           <button class="btn ghost" id="resetBtn" type="button">Erase all progress</button>
         </div>
@@ -1049,6 +1066,7 @@ const ACH = [
   { id: 'petlv10', name: 'Best Friends',      desc: 'Raise a pet to level 10',      test: () => S.pets.some((p) => p.lv >= 10) },
   { id: 'whale1',  name: 'Whale Song',        desc: 'Hear a sperm whale sing',      test: () => S.whales >= 1 },
   { id: 'stir500', name: 'Swirl Artist',      desc: 'Stir 500 glowing trails',      test: () => S.stirs >= 500 },
+  { id: 'six7',    name: 'Six Seven',         desc: 'Find the secret mode',         test: () => S.mode67 },
   { id: 'spawn1',  name: 'New Generation',    desc: 'Spawn once',                   test: () => S.spawns >= 1 },
   { id: 'pearl10', name: 'String of Pearls',  desc: 'Hold 10 Abyss Pearls',         test: () => S.pearls >= 10 },
 ];
@@ -1081,7 +1099,7 @@ const fresh = () => ({
   daily: { last: '', streak: 0 }, goals: [], goalsDone: 0, swapAt: 0, chestAt: 0,
   blooms: 0, fish: 0, flashes: 0, meter: 0,
   bestCombo: 0, peakCombo: 0, lurkers: 0, dives: 0, subs: [null], specs: {}, specFound: 0, xp: 0, level: 1,
-  companion: '', music: true, pulsePerfect: 0, flawless: 0, pulses: 0, stage: 0,
+  companion: '', music: true, pulsePerfect: 0, flawless: 0, pulses: 0, stage: 0, mode67: false,
   pets: [], pet: -1, petHunger: 80, petHappy: 80, petTick: Date.now(), eggs: ['puff'], eggProg: 0, snacks: 2,
   chests: { barnacle: 1, coral: 0, pearl: 0, abyss: 0 }, chestsOpened: 0, abyssOpened: 0, petFindAt: 0, whales: 0, stirs: 0, petted: 0,
   savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures',
@@ -1109,6 +1127,7 @@ function sanitize(o) {
   f.level = Math.max(1, Math.floor(+o.level) || 1);
   f.companion = typeof o.companion === 'string' && f.specs[o.companion] ? o.companion : '';
   f.music = o.music !== false;
+  f.mode67 = o.mode67 === true;
   if (Array.isArray(o.pets)) {
     const seen = {};
     f.pets = o.pets.filter((p) => p && PET_BY[p.type] && !seen[p.type] && (seen[p.type] = 1)).slice(0, PET_TYPES.length).map((p) => ({
@@ -1263,7 +1282,7 @@ function tone(freq, dur, type, vol, glideTo, delay) {
     o.start(t); o.stop(t + dur + 0.03);
   } catch (e) {}
 }
-const sfxTap = () => tone(380 + Math.random() * 50 + S.meter * 320, 0.16, 'sine', 0.05, 230);
+const sfxTap = () => S.mode67 ? tone(six7 ? 587 : 698, 0.14, 'triangle', 0.045) : tone(380 + Math.random() * 50 + S.meter * 320, 0.16, 'sine', 0.05, 230);
 const sfxAuto = () => tone(700 + Math.random() * 300, 0.08, 'sine', 0.018, 500);
 const sfxBuy = () => { tone(660, 0.12, 'triangle', 0.045); tone(990, 0.18, 'triangle', 0.035, null, 0.07); };
 const sfxAch = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, 'sine', 0.04, null, i * 0.08));
@@ -1389,7 +1408,7 @@ function spawnFlicker(big) {
   flickers.push({
     x: Math.random() * W, y: hudH * 0.5 + Math.random() * (H - hudH * 0.5),
     life: 0, max: 0.8 + Math.random() * 1.6, r: big ? 2 + Math.random() * 2.5 : 1 + Math.random() * 1.8,
-    c: FLICK[(Math.random() * FLICK.length) | 0],
+    c: S.mode67 ? pick(['255,122,217', '185,255,92', '255,240,106']) : FLICK[(Math.random() * FLICK.length) | 0],
   });
   if (flickers.length > 90) flickers.shift();
 }
@@ -1556,6 +1575,12 @@ function bellPath(x0, y0, w, h, t) {
   ctx.closePath();
 }
 function skinColors(t) {
+  if (S.mode67) {
+    // Smooth swing between pink (6) and lime (7) through blue, never a hard strobe.
+    const k = 0.5 + 0.5 * Math.sin(t * Math.PI * 2.2);
+    const h = 318 - k * 223;
+    return { h, s: 95, g: (h + 150) % 360, gs: 95 };
+  }
   const sk = SKIN_BY[S.skin] || SKINS[0];
   if (sk.aurora) { const h = (t * 28) % 360; return { h, s: 90, g: (h + 120) % 360, gs: 90 }; }
   return sk;
@@ -1576,6 +1601,10 @@ function drawJelly(t) {
   const y0 = jelly.cy + Math.sin(t * 2.1 - 0.9) * R * 0.06 - sq * R * 0.08;
 
   ctx.save();
+  if (S.mode67 && !REDUCED) {
+    // The 6-7 seesaw: the whole jellyfish rocks side to side on the beat.
+    ctx.translate(x0, y0); ctx.rotate(Math.sin(t * Math.PI * 2.2) * 0.15); ctx.translate(-x0, -y0);
+  }
   ctx.globalCompositeOperation = 'lighter';
   const hg = ctx.createRadialGradient(x0, y0 - h * 0.3, 0, x0, y0 - h * 0.3, R * 2.9);
   hg.addColorStop(0, hsl(hu, sa, 72, 0.14 + glow * 0.24));
@@ -1839,6 +1868,7 @@ function doTap(x, y, auto) {
     if (S.eggs.length) eggTap(1);
     if (activePet() && ++petTapAcc >= 20) { petTapAcc = 0; petXp(1); }
     if (!blooming) { S.meter = Math.min(1, S.meter + bloomFill()); if (S.meter >= 1) startBloom(); }
+    if (S.mode67) six7Tap(x, y);
   }
   jelly.squish = Math.min(1, jelly.squish + (auto ? 0.2 : 0.45));
   jelly.glow = Math.min(1, jelly.glow + 0.09);
@@ -1850,8 +1880,9 @@ function doTap(x, y, auto) {
     spawnFloat(x, y - 18, 'FLASH +' + fmt(v), '255,214,140', 21);
     sfxFlash(); haptic(18); bumpLm(); shake(2);
   } else {
-    spawnBurst(x, y, auto ? 4 : 7, hot ? '255,210,122' : '127,233,255', 120);
-    if (!auto) ripples.push({ x, y, r0: 6, r1: 46, life: 0, max: 0.55, c: hot ? '255,210,122' : '160,240,255' });
+    const base = S.mode67 ? (six7 ? '255,122,217' : '185,255,92') : '127,233,255';
+    spawnBurst(x, y, auto ? 4 : 7, hot ? '255,210,122' : base, 120);
+    if (!auto) ripples.push({ x, y, r0: 6, r1: 46, life: 0, max: 0.55, c: hot ? '255,210,122' : S.mode67 ? base : '160,240,255' });
     spawnFloat(x, y - 14, '+' + fmt(v), hot ? '255,214,140' : '228,246,255', auto ? 14 : 17);
     if (auto) { if (Math.random() < 0.35) sfxAuto(); } else { sfxTap(); haptic(6); }
   }
@@ -2869,6 +2900,51 @@ function musicStep() {
   if (buffOn('bloom') || Math.random() < 0.15) chime(base * Math.pow(2, (pick(PENTA) + 12) / 12), 2.5, 0.012);
 }
 
+/* ================= secret 67 mode ================= */
+let six7 = 0;
+const PINK67 = '255,122,217', LIME67 = '185,255,92', GOLD67 = '255,240,106';
+function six7Tap(x, y) {
+  six7 ^= 1;
+  spawnFloat(x + (six7 ? -24 : 24), y - 46, six7 ? '6' : '7', six7 ? PINK67 : LIME67, 30);
+  if (S.taps % 67 !== 0) return;
+  const bonus = C.tap * 67;
+  gain(bonus); bumpLm();
+  const cy = jelly.cy - jelly.R * 0.3;
+  spawnFloat(jelly.cx, jelly.cy - jelly.R * 1.55, '67!', GOLD67, 46);
+  spawnBurst(jelly.cx, cy, 34, PINK67, 260); spawnBurst(jelly.cx, cy, 33, LIME67, 220);
+  ripples.push({ x: jelly.cx, y: cy, r0: 20, r1: Math.max(W, H) * 0.7, life: 0, max: 1, c: PINK67 });
+  shake(7); haptic(67);
+  [587, 698, 880, 1175].forEach((f, k) => tone(f, 0.3, 'triangle', 0.045, null, k * 0.07));
+  toast('SIX SEVEN!', `Tap number ${fmtInt(S.taps)} · +${fmt(bonus)} lm`, 'm67');
+}
+const m67Btn = $('#m67Btn');
+function render67Card() {
+  const found = !!S.ach.six7 || S.mode67;
+  setText($('#m67Name'), found ? '67 mode' : '???');
+  setText($('#m67Sub'), S.mode67 ? 'On. Every 67th tap is a big one.' : found ? 'Off. Press to bring it back.' : 'Don’t press this.');
+  setText(m67Btn, S.mode67 ? 'Turn off' : '6 7');
+  m67Btn.setAttribute('aria-pressed', String(S.mode67));
+}
+m67Btn.addEventListener('click', () => {
+  unlockAudio();
+  S.mode67 = !S.mode67;
+  renderBuffs(); render67Card();
+  cloudDirty = true; saveLocal();
+  if (S.mode67) {
+    if (W) {
+      spawnFloat(jelly.cx - 34, jelly.cy - jelly.R * 1.45, '6', PINK67, 44);
+      setTimeout(() => spawnFloat(jelly.cx + 34, jelly.cy - jelly.R * 1.45, '7', LIME67, 44), 200);
+      spawnBurst(jelly.cx, jelly.cy - jelly.R * 0.3, 67, PINK67, 240);
+    }
+    shake(6); haptic(40);
+    tone(587, 0.22, 'triangle', 0.05); tone(698, 0.32, 'triangle', 0.05, null, 0.22);
+    toast('67 mode on', 'Tap away: 6… 7… Every 67th tap is a big one.', 'm67');
+  } else {
+    tone(698, 0.2, 'triangle', 0.04); tone(587, 0.3, 'triangle', 0.04, null, 0.18);
+    toast('67 mode off', 'Back to the calm deep.');
+  }
+});
+
 /* ================= combo ================= */
 function bumpCombo() {
   const now = performance.now();
@@ -2876,6 +2952,11 @@ function bumpCombo() {
   comboAt = now;
   if (combo > S.bestCombo) S.bestCombo = combo;
   if (combo > S.peakCombo) S.peakCombo = combo;
+  if (S.mode67 && combo === 67) {
+    spawnFloat(jelly.cx, jelly.cy - jelly.R * 1.2, '×67 COMBO!', GOLD67, 26);
+    toast('67 combo!', 'The most 67 thing you can do.', 'm67');
+    haptic(30);
+  }
   if (combo % 25 === 0) {
     ripples.push({ x: jelly.cx, y: jelly.cy - jelly.R * 0.35, r0: jelly.R, r1: jelly.R * 1.6, life: 0, max: 0.6, c: comboColor() });
     tone(500 + Math.min(combo, 200) * 5, 0.18, 'triangle', 0.035);
@@ -3159,6 +3240,7 @@ function buildGauge() {
 }
 function hudTick() {
   setText(elLm, fmt(S.lm));
+  elLumens.classList.toggle('lucky', S.mode67 && elLm.textContent.includes('67'));
   setText(elRate, fmtRate(C.lps));
   setText(elTap, fmt(C.tap));
   setText(elMs, fmtInt(S.moonstones));
@@ -3191,6 +3273,8 @@ function bloomTick() {
 const BUFF_LABEL = { rush: 'Rush ×7', frenzy: 'Frenzy ×10', elixir: 'Elixir ×2', treat: 'Treat ×3', song: 'Whale song ×2' };
 function renderBuffs() {
   elBuffs.textContent = '';
+  document.getElementById('app').classList.toggle('mode67', !!S.mode67);
+  if (S.mode67) { const c67 = mk('span', 'chip m67'); c67._static = true; c67.textContent = '67 MODE'; elBuffs.append(c67); }
   if (C.moon) {
     const mc = mk('span', 'chip moon');
     mc._static = true; mc.textContent = C.moon === 'full' ? 'Full moon ×2' : 'New moon · fish ×3';
@@ -3749,6 +3833,7 @@ function buildLog() {
       box.append(c);
     }
   }
+  render67Card();
   setText($('#saveNote'), cloud ? 'Progress saves on this device and syncs to your Claude account, so you can pick it up on your phone or computer.' : 'Progress saves in this browser on this device.');
 }
 let resetArm = 0;
