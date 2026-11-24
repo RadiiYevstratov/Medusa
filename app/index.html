@@ -342,26 +342,68 @@ input{-webkit-user-select:text;user-select:text}
 .cs-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .cs-in{margin:auto;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding-top:26px}
 .cs-rays{position:absolute;left:50%;top:40%;width:760px;height:760px;margin:-380px 0 0 -380px;pointer-events:none;opacity:0;transition:opacity .5s;background:repeating-conic-gradient(from 0deg,rgba(var(--rc2),0) 0deg 8deg,rgba(var(--rc2),.17) 8deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);animation:spin 14s linear infinite}
-.cs.opened .cs-rays{opacity:1}
+.cs.revealing .cs-rays,.cs.summary .cs-rays{opacity:1}
 @keyframes spin{to{transform:rotate(360deg)}}
 .cs-title{font-family:var(--f-display);font-weight:700;font-size:24px;color:rgb(var(--rc2));text-shadow:0 0 20px rgba(var(--rc2),.5);text-wrap:balance}
 .cs-sub{font-size:14px;color:var(--muted);margin-top:6px;min-height:20px}
-.cs-chest{appearance:none;background:none;border:0;padding:0;margin:18px 0 8px;width:min(220px,58vw);position:relative;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5)) drop-shadow(0 0 calc(var(--hits,0)*9px) rgba(var(--rc2),.85))}
-.cs-chest svg{width:100%;height:auto;display:block;overflow:visible}
+.cs-in.shake{animation:shake .38s ease}
+/* the chest */
+.cs-chest{appearance:none;background:none;border:0;padding:0;margin:22px 0 8px;width:min(210px,56vw);position:relative;
+  filter:drop-shadow(0 12px 26px rgba(0,0,0,.55)) drop-shadow(0 0 calc(var(--glow,0)*24px) rgba(var(--rc2),.9));
+  transition:width .45s cubic-bezier(.3,1.3,.5,1),margin .45s}
+.cs-chest svg{width:100%;height:auto;display:block;overflow:visible;position:relative}
 .cs-chest .lid{transform-box:view-box;transform-origin:60px 50px}
-.cs-chest .seam{opacity:calc(var(--hits,0)*.3)}
-.cs-chest.hit{animation:chestHit .3s ease}
-@keyframes chestHit{25%{transform:rotate(-6deg) scale(1.06)}50%{transform:rotate(5deg) scale(.97)}75%{transform:rotate(-3deg)}}
-.cs.closed .cs-chest:not(.hit){animation:idleBob 1.6s ease-in-out infinite}
+.cs-chest .seam{opacity:var(--glow,0);transition:opacity .4s}
+.cs.closed .cs-chest{animation:idleBob 1.6s ease-in-out infinite}
 @keyframes idleBob{50%{transform:translateY(-7px)}}
-.cs.opened .cs-chest{cursor:default}
-.cs.opened .cs-chest .lid{animation:lidFly .7s cubic-bezier(.2,.8,.3,1) forwards}
+.cs-chest.charge{animation:charge .56s ease-in forwards}
+@keyframes charge{20%{transform:translate(-3px,1px) rotate(-3deg) scale(1.02,.98)}40%{transform:translate(4px,-1px) rotate(4deg) scale(.96,1.05)}60%{transform:translate(-5px,2px) rotate(-5deg) scale(1.05,.95)}80%{transform:translate(6px,-2px) rotate(6deg) scale(.94,1.07)}100%{transform:translateY(5px) scale(1.14,.84)}}
+.cs-chest.burst{animation:burst .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes burst{0%{transform:translateY(5px) scale(1.14,.84)}40%{transform:translateY(-16px) scale(.9,1.12)}100%{transform:none}}
+.cs-chest.pulse{animation:chestPulse .35s ease}
+@keyframes chestPulse{40%{transform:translateY(-8px) scale(1.06,.95)}}
+.cs-chest.tease{animation:tease .7s ease-in}
+@keyframes tease{15%{transform:translateX(-4px) rotate(-3deg)}30%{transform:translateX(5px) rotate(3deg)}45%{transform:translateX(-6px) rotate(-4deg)}60%{transform:translateX(7px) rotate(5deg)}75%{transform:translateX(-8px) rotate(-6deg)}90%{transform:translateY(-8px) scale(1.08)}}
+.cs.revealing .cs-chest{width:min(128px,36vw);margin:2px 0 0;--glow:1}
+.cs.revealing .cs-chest .lid{animation:lidFly .7s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes lidFly{to{transform:translate(-8px,-74px) rotate(-28deg);opacity:0}}
+.cs-chest::before{content:"";position:absolute;left:16%;right:16%;bottom:50%;height:250px;background:linear-gradient(to top,rgba(var(--ic,var(--rc2)),.7),rgba(var(--ic,var(--rc2)),0));filter:blur(10px);opacity:0;transform:scaleY(.1);transform-origin:bottom;transition:opacity .35s,transform .5s;pointer-events:none}
+.cs.revealing .cs-chest::before{opacity:.85;transform:scaleY(1)}
 .cs-chest:focus-visible{outline:2px solid var(--glow);outline-offset:6px;border-radius:12px}
-.cs-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+.cs-left{position:absolute;right:-8px;top:24%;min-width:36px;height:36px;padding:0 9px;border-radius:18px;background:#0b1830;border:2px solid rgb(var(--rc2));color:#fff;font:700 16px/32px var(--f-display);text-align:center;box-shadow:0 0 14px rgba(var(--rc2),.6)}
+.cs-left.pop{animation:pop .35s ease}
+/* the big reward card */
+.cs-stage{position:relative;z-index:2;width:100%;height:min(300px,44vh);min-height:262px;display:grid;place-items:center;margin-top:6px}
+.cs-glow{position:absolute;inset:-24px 0;overflow:hidden;pointer-events:none}
+.cs-card-rays{position:absolute;left:50%;top:50%;width:440px;height:440px;margin:-220px 0 0 -220px;background:repeating-conic-gradient(from 0deg,rgba(var(--ic,var(--rc2)),0) 0deg 10deg,rgba(var(--ic,var(--rc2)),.24) 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 62%);mask:radial-gradient(circle,#000 0,transparent 62%);animation:spin 9s linear infinite;opacity:0;transition:opacity .4s}
+.cs-stage.show .cs-card-rays{opacity:1}
+.cs-card{grid-area:1/1;position:relative;width:186px;min-height:240px;border-radius:22px;padding:18px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--ink);
+  background:radial-gradient(circle at 50% 34%,rgba(var(--ic),.34),rgba(var(--ic),.07) 56%,rgba(4,14,26,.97) 100%),#07172a;
+  border:2px solid rgba(var(--ic),.9);box-shadow:0 0 0 4px rgba(var(--ic),.13),0 18px 40px rgba(0,0,0,.55),0 0 48px rgba(var(--ic),.45);overflow:hidden}
+.cs-card .rib{font:600 11px/1 var(--f-mono);letter-spacing:.22em;text-transform:uppercase;color:rgb(var(--ic));padding:6px 12px;border-radius:999px;background:rgba(var(--ic),.14);border:1px solid rgba(var(--ic),.4)}
+.cs-card .big{width:96px;height:96px;display:grid;place-items:center;color:rgb(var(--ic));filter:drop-shadow(0 0 14px rgba(var(--ic),.85));margin-top:4px}
+.cs-card .big svg{width:86px;height:86px}
+.cs-card .amt{font-family:var(--f-display);font-weight:700;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-shadow:0 0 18px rgba(var(--ic),.6)}
+.cs-card .amt.name{font-size:19px;text-wrap:balance}
+.cs-card .lbl{font-size:13px;color:var(--muted);line-height:1.35;text-wrap:balance}
+.cs-card .new{position:absolute;top:16px;right:-32px;transform:rotate(38deg);background:var(--spark);color:#1d1404;font:800 11px/1 var(--f-body);letter-spacing:.14em;padding:5px 36px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.cs-card::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%);transform:translateX(-120%);pointer-events:none}
+.cs-card.in{animation:cardFly .75s cubic-bezier(.2,.9,.3,1.15) both}
+.cs-card.in::after{animation:shine .8s ease .62s both}
+@keyframes cardFly{0%{transform:translateY(var(--fromY,220px)) scale(.12) rotateY(0deg);opacity:0}15%{opacity:1}70%{transform:translateY(-12px) scale(1.07) rotateY(340deg)}100%{transform:none}}
+@keyframes shine{to{transform:translateX(120%)}}
+.cs-card.out{animation:cardOut .28s ease-in forwards}
+@keyframes cardOut{to{transform:translate(-40px,-50px) scale(.55) rotate(-14deg);opacity:0}}
+.cs-tap{margin-top:12px;font:500 11px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);animation:breathe 1.8s ease-in-out infinite}
+.cs-skip{position:absolute;top:12px;left:max(12px,env(safe-area-inset-left,0px));height:40px;padding:0 18px;border-radius:20px;border:1px solid var(--line);background:rgba(4,17,31,.85);color:var(--muted);font:600 13px var(--f-body);z-index:3}
+.cs-skip:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.cs.revealing{cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cs-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 .cs-flash.go{animation:flash .6s ease-out}
 @keyframes flash{0%{opacity:.85}100%{opacity:0}}
-.spark{position:absolute;left:50%;top:42%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgb(var(--rc2));box-shadow:0 0 12px rgb(var(--rc2));pointer-events:none;animation:sparkOut .9s cubic-bezier(.1,.7,.3,1) forwards;z-index:1}
+@keyframes fadeIn{from{opacity:0}}
+.spark{position:absolute;left:50%;top:42%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgb(var(--sc,var(--rc2)));box-shadow:0 0 12px rgb(var(--sc,var(--rc2)));pointer-events:none;animation:sparkOut .9s cubic-bezier(.1,.7,.3,1) forwards;z-index:1}
 @keyframes sparkOut{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .cs-loot{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;width:100%;margin-top:6px}
 .lc{border:1px solid color-mix(in srgb,var(--rc) 50%,transparent);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--rc) 16%,transparent),rgba(4,17,31,.88) 75%);border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;opacity:0;transform:scale(.6) rotateY(80deg);animation:cardIn .45s cubic-bezier(.2,1.4,.4,1) forwards;min-width:0}
@@ -482,7 +524,9 @@ input{-webkit-user-select:text;user-select:text}
 
 @media (prefers-reduced-motion:reduce){
   .hint{animation:none;opacity:.8}
-  .cs-rays,#chestFab,.cs.closed .cs-chest:not(.hit),.top.shake{animation:none}
+  .cs-rays,.cs-card-rays,#chestFab,.cs.closed .cs-chest,.cs-chest.charge,.cs-chest.tease,.cs-chest.burst,.cs-chest.pulse,.top.shake,.cs-in.shake,.cs-tap{animation:none}
+  .cs-card.in{animation:fadeIn .3s both}
+  .cs-card.in::after{animation:none}
   .row.pop .ico,.row.nope,.skin.nope,.lumens.bump,.ms-chip.bump{animation:none}
   .marker{transition:none}
 }
@@ -633,14 +677,18 @@ input{-webkit-user-select:text;user-select:text}
   <div class="overlay cs" id="chestScene" hidden role="dialog" aria-modal="true" aria-labelledby="csTitle">
     <div class="cs-bg" id="csBg" aria-hidden="true"><div class="cs-rays"></div></div>
     <div class="cs-flash" id="csFlash" aria-hidden="true"></div>
+    <button class="cs-skip" id="csSkip" type="button" hidden>Skip</button>
     <button class="ov-close" id="csClose" type="button" aria-label="Close chests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="cs-in">
       <div class="cs-title" id="csTitle">Your chests</div>
-      <div class="cs-sub" id="csSub" aria-live="polite"></div>
-      <button class="cs-chest" id="csChest" type="button" aria-label="Tap to open the chest" hidden></button>
+      <div class="cs-sub" id="csSub"></div>
+      <div class="cs-stage" id="csStage" hidden><div class="cs-glow" aria-hidden="true"><div class="cs-card-rays"></div></div></div>
+      <button class="cs-chest" id="csChest" type="button" aria-label="Open the chest" hidden></button>
+      <div class="cs-tap" id="csTap" hidden>Tap for the next reward</div>
       <div class="cs-loot" id="csLoot"></div>
       <div class="cs-list" id="csList"></div>
       <div class="cs-actions" id="csActions" hidden><button class="btn gold" id="csNext" type="button">Open another</button><button class="btn ghost" id="csDone" type="button">Collect</button></div>
+      <div class="sr-only" id="csLive" aria-live="polite"></div>
     </div>
   </div>
 
@@ -2326,20 +2374,53 @@ function drawPortrait(t) {
 }
 
 /* ================= chests ================= */
-const cs = { id: '', hits: 0, state: 'pick' };
+// Opening flow: pick → closed (tap once) → charging → revealing (one reward per tap) → summary.
+const RC_RGB = { common: '156,196,216', rare: '111,184,255', epic: '200,166,255', legendary: '255,210,122' };
+const R_RANK = { common: 0, rare: 1, epic: 2, legendary: 3 };
+const cs = { id: '', state: 'pick', loot: [], i: -1, busy: false, timers: [] };
 chestFab.addEventListener('click', () => { unlockAudio(); openChestScene(); });
 function openChestScene(id) {
   chestScene.hidden = false;
   if (!id) { const owned = CHEST_IDS.filter((c) => S.chests[c] > 0); if (owned.length === 1) id = owned[0]; }
   if (id) showClosedChest(id); else showChestPicker();
 }
+const csLater = (fn, ms) => { cs.timers.push(setTimeout(fn, ms)); };
+const csClearTimers = () => { cs.timers.forEach(clearTimeout); cs.timers = []; cs.busy = false; };
 function setChestLook(id, state) { chestScene.className = `overlay cs ${state}`; chestScene.style.setProperty('--rc2', CHESTS[id].rgb); }
+function csShow(p) {
+  $('#csChest').hidden = !p.chest; $('#csStage').hidden = !p.stage; $('#csTap').hidden = !p.tap;
+  $('#csActions').hidden = !p.actions; $('#csSkip').hidden = !p.skip;
+  if (!p.stage) { $('#csStage').querySelectorAll('.cs-card').forEach((c) => c.remove()); $('#csStage').classList.remove('show'); }
+  if (!p.loot) $('#csLoot').textContent = '';
+  if (!p.list) $('#csList').textContent = '';
+}
+function csSparks(rgb, n, atStage) {
+  const bg = $('#csBg');
+  let top = '';
+  if (atStage) {
+    const sb = $('#csStage').getBoundingClientRect(), ob = chestScene.getBoundingClientRect();
+    top = (sb.top + sb.height / 2 - ob.top + chestScene.scrollTop).toFixed(0) + 'px';
+  }
+  for (let k = 0; k < (REDUCED ? Math.ceil(n / 4) : n); k++) {
+    const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 170, sp = mk('span', 'spark');
+    sp.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); sp.style.setProperty('--dy', (Math.sin(a) * d).toFixed(0) + 'px');
+    sp.style.setProperty('--sc', rgb);
+    if (top) sp.style.top = top;
+    sp.style.animationDelay = (Math.random() * 0.1).toFixed(2) + 's';
+    bg.append(sp); setTimeout(() => sp.remove(), 1300);
+  }
+}
+function csFlash(rgb) { const f = $('#csFlash'); f.style.background = rgb ? `rgb(${rgb})` : '#fff'; retrigger(f, 'go'); }
+function csShake(px) { if (REDUCED) return; chestScene.style.setProperty('--sh', px + 'px'); retrigger(chestScene.querySelector('.cs-in'), 'shake'); }
+// Only one chest animation class at a time, or the later CSS rule keeps winning and new ones never play.
+function chestAnim(cls) { const b = $('#csChest'); b.classList.remove('charge', 'burst', 'pulse', 'tease'); void b.offsetWidth; b.classList.add(cls); }
 function showChestPicker() {
+  csClearTimers();
   cs.state = 'pick'; cs.id = '';
   setChestLook('barnacle', 'pick');
+  csShow({ list: true });
   setText($('#csTitle'), 'Your chests');
   setText($('#csSub'), chestTotal() ? 'Pick a chest to open' : 'No chests yet. Goals, dives, level-ups and dragonfish give them.');
-  $('#csChest').hidden = true; $('#csActions').hidden = true; $('#csLoot').textContent = '';
   const list = $('#csList'); list.textContent = '';
   for (const id of CHEST_IDS) {
     const ch = CHESTS[id], n = S.chests[id] || 0;
@@ -2351,97 +2432,189 @@ function showChestPicker() {
   }
 }
 function showClosedChest(id) {
+  csClearTimers();
   if (!(S.chests[id] > 0)) { showChestPicker(); return; }
   const ch = CHESTS[id];
-  cs.state = 'closed'; cs.id = id; cs.hits = 0;
+  cs.state = 'closed'; cs.id = id; cs.loot = []; cs.i = -1;
   setChestLook(id, 'closed');
+  csShow({ chest: true });
   setText($('#csTitle'), ch.name);
-  setText($('#csSub'), `Tap it ${ch.taps} times to open · ${S.chests[id]} left`);
+  setText($('#csSub'), `Tap the chest to open it · ${S.chests[id]} left`);
   const btn = $('#csChest');
-  btn.hidden = false; btn.innerHTML = chestSvg(id); btn.style.setProperty('--hits', 0);
-  $('#csList').textContent = ''; $('#csLoot').textContent = ''; $('#csActions').hidden = true;
+  btn.className = 'cs-chest';
+  btn.innerHTML = chestSvg(id) + '<span class="cs-left" id="csLeft" hidden></span>';
+  btn.style.setProperty('--glow', 0);
+  btn.setAttribute('aria-label', `Open the ${ch.name}`);
   setTimeout(() => btn.focus(), 50);
 }
-$('#csChest').addEventListener('click', () => {
-  if (cs.state !== 'closed') return;
+$('#csChest').addEventListener('click', (e) => {
+  if (cs.state !== 'closed') return;   // while revealing, the tap bubbles up to the scene
+  e.stopPropagation();
   unlockAudio();
-  const ch = CHESTS[cs.id], btn = $('#csChest');
-  cs.hits++;
-  btn.style.setProperty('--hits', cs.hits);
-  retrigger(btn, 'hit'); haptic(14);
-  tone(300 + cs.hits * 120, 0.12, 'triangle', 0.05);
-  const left = ch.taps - cs.hits;
-  if (left > 0) { setText($('#csSub'), `${left} more tap${left > 1 ? 's' : ''}…`); return; }
-  openChest(cs.id);
+  cs.state = 'charging';
+  const btn = $('#csChest');
+  btn.style.setProperty('--glow', 1);
+  chestAnim('charge');
+  setChestLook(cs.id, 'charging');
+  setText($('#csSub'), 'Opening…');
+  tone(200, 0.55, 'sawtooth', 0.022, 700); haptic(25);
+  csLater(() => openChest(cs.id), REDUCED ? 80 : 560);
 });
+// Each reward: tier sets the reveal order (best last), tease marks rewards that get the suspense moment.
 function rollChest(id) {
   const ch = CHESTS[id], out = [], ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const whole = (v) => fmtInt(Math.round(v));
   const light = warpGain(ch.light); gain(light);
-  out.push({ r: 'common', icon: ICON.current, value: '+' + fmt(light), label: 'light' });
-  const ms = ri(ch.ms[0], ch.ms[1]); addMs(ms);
-  out.push({ r: 'epic', icon: ICON.gem, value: '◆' + ms, label: 'Moonstones' });
+  out.push({ tier: 0, r: 'common', rib: 'Light', icon: ICON.current, num: light, pre: '+', f: fmt, value: '+' + fmt(light), label: 'lumens of light' });
+  addXp(ch.xp);
+  out.push({ tier: 1, r: 'rare', rib: 'Glow XP', icon: ICON.up, num: ch.xp, pre: '+', f: whole, value: '+' + ch.xp, label: 'Glow Level XP' });
   const sn = ri(ch.snacks[0], ch.snacks[1]);
-  if (sn > 0) { S.snacks += sn; out.push({ r: 'rare', icon: ICON.krill, value: '×' + sn, label: 'krill snacks' }); }
+  if (sn > 0) { S.snacks += sn; out.push({ tier: 2, r: 'rare', rib: 'Pet food', icon: ICON.krill, num: sn, pre: '×', f: whole, value: '×' + sn, label: `krill snack${sn > 1 ? 's' : ''} for your pet` }); }
+  const ms = ri(ch.ms[0], ch.ms[1]); addMs(ms);
+  out.push({ tier: 3, r: 'epic', rib: 'Moonstones', icon: ICON.gem, num: ms, pre: '◆', f: whole, value: '◆' + ms, label: 'Moonstones' });
   const specN = Math.floor(ch.spec) + (Math.random() < ch.spec % 1 ? 1 : 0);
   const z = Math.max(id === 'abyss' ? 2 : 0, zoneIndex(depth()));
   for (let i = 0; i < specN; i++) {
-    const f = gainSpecimen(z), sp = SPEC_BY[f.id];
-    out.push({ r: sp.r, icon: ICON[sp.icon], value: sp.name, label: f.isNew ? 'new species!' : f.lvUp ? `level ${f.lv}` : RARITY[sp.r].label });
+    const f = gainSpecimen(z), sp = SPEC_BY[f.id], rk = R_RANK[sp.r];
+    out.push({ tier: 4 + rk, tease: rk >= 2, r: sp.r, rib: RARITY[sp.r].label, icon: ICON[sp.icon], value: sp.name, isNew: f.isNew,
+      label: f.isNew ? 'New species for your Bestiary' : f.lvUp ? `Bestiary level ${f.lv}` : 'Another one for your Bestiary' });
   }
   if (Math.random() < ch.egg) {
     const w = ch.eggW, tot = w[0] + w[1] + w[2] + w[3];
     let r = Math.random() * tot, k = 0;
     for (; k < 3; k++) { r -= w[k]; if (r < 0) break; }
-    const pt = PET_TYPES[k];
+    const pt = PET_TYPES[k], fresh = !S.pets.some((p) => p.type === pt.id) && !S.eggs.includes(pt.id);
     addEgg(pt.id);
-    out.push({ r: pt.r, icon: ICON.egg, value: 'Pet egg', label: `${RARITY[pt.r].label} egg` });
+    out.push({ tier: 4.5 + R_RANK[pt.r], tease: R_RANK[pt.r] >= 2, r: pt.r, rib: `${RARITY[pt.r].label} egg`, icon: ICON.egg, value: 'Pet egg', isNew: fresh, label: 'Tap the jellyfish to hatch it' });
   }
   if (ch.skin && Math.random() < ch.skin) {
     const opts = SKINS.filter((s) => s.cost && !S.skins[s.id]);
-    if (opts.length) { const sk = pick(opts); S.skins[sk.id] = 1; out.push({ r: 'legendary', icon: ICON.jelly, value: sk.name, label: 'jellyfish color' }); }
+    if (opts.length) { const sk = pick(opts); S.skins[sk.id] = 1; out.push({ tier: 9, tease: true, r: 'legendary', rib: 'Legendary', icon: ICON.jelly, value: sk.name, isNew: true, label: 'New jellyfish color' }); }
   }
-  addXp(ch.xp);
-  out.push({ r: 'rare', icon: ICON.up, value: '+' + ch.xp, label: 'Glow XP' });
-  return out;
+  return out.sort((a, b) => a.tier - b.tier);
 }
 function openChest(id) {
   const ch = CHESTS[id];
   S.chests[id]--; S.chestsOpened++;
   if (id === 'abyss') S.abyssOpened++;
-  cs.state = 'open';
-  const loot = rollChest(id);
-  setChestLook(id, 'opened');
-  retrigger($('#csFlash'), 'go');
-  for (let i = 0; i < (REDUCED ? 8 : 30); i++) {
-    const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170, sp = mk('span', 'spark');
-    sp.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); sp.style.setProperty('--dy', (Math.sin(a) * d).toFixed(0) + 'px');
-    sp.style.animationDelay = (Math.random() * 0.12).toFixed(2) + 's';
-    $('#csBg').append(sp); setTimeout(() => sp.remove(), 1300);
-  }
-  setText($('#csSub'), `${RARITY[ch.r].label} chest opened!`);
+  cs.loot = rollChest(id); cs.i = -1; cs.state = 'revealing';
+  setChestLook(id, 'revealing');
+  chestScene.style.setProperty('--ic', ch.rgb);
+  csShow({ chest: true, stage: true, tap: true, skip: true });
+  chestAnim('burst');
+  csFlash(); csSparks(ch.rgb, 34); csShake(9);
+  [392, 523, 659, 784].forEach((f, k) => tone(f, 0.3, 'triangle', 0.045, null, k * 0.05));
+  haptic(45);
+  setText($('#csTitle'), ch.name);
+  updateLeft(cs.loot.length);
+  recompute(); renderFabs(); bumpLm(); cloudDirty = true; saveLocal();
+  csLater(nextItem, REDUCED ? 60 : 420);
+}
+function updateLeft(n) {
+  const el = $('#csLeft');
+  if (!el) return;
+  el.hidden = n <= 0;
+  setText(el, String(n));
+  retrigger(el, 'pop');
+}
+function countUp(el, target, pre, f) {
+  const t0 = performance.now(), dur = REDUCED ? 0 : 650;
+  const step = (now) => {
+    const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+    el.textContent = pre + f(target * e);
+    if (k < 1 && el.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function revealSound(r) {
+  tone(130, 0.14, 'sine', 0.05, 80);
+  if (r === 'common') tone(660, 0.2, 'triangle', 0.04);
+  else if (r === 'rare') { tone(660, 0.2, 'triangle', 0.04); tone(880, 0.26, 'triangle', 0.04, null, 0.07); }
+  else if (r === 'epic') [523, 659, 784, 1047].forEach((f, k) => tone(f, 0.32, 'triangle', 0.04, null, k * 0.07));
+  else [523, 659, 784, 1047, 1319, 1568].forEach((f, k) => tone(f, 0.4, 'triangle', 0.042, null, k * 0.07));
+}
+function nextItem() {
+  if (cs.busy || cs.state !== 'revealing') return;
+  if (cs.i + 1 >= cs.loot.length) { showChestSummary(); return; }
+  cs.busy = true;
+  cs.i++;
+  const it = cs.loot[cs.i], rgb = RC_RGB[it.r], left = cs.loot.length - cs.i - 1;
+  const stage = $('#csStage');
+  stage.querySelectorAll('.cs-card').forEach((old) => { old.classList.remove('in'); old.classList.add('out'); setTimeout(() => old.remove(), 300); });
+  const reveal = () => {
+    chestScene.style.setProperty('--ic', rgb);
+    const card = mk('div', 'cs-card', `<span class="rib"></span><span class="big">${it.icon}</span><span class="amt${it.num == null ? ' name' : ''}"></span><span class="lbl"></span>${it.isNew ? '<span class="new">NEW</span>' : ''}`);
+    card.style.setProperty('--ic', rgb);
+    card.querySelector('.rib').textContent = it.rib;
+    card.querySelector('.lbl').textContent = it.label;
+    const amt = card.querySelector('.amt');
+    const cb = $('#csChest').getBoundingClientRect(), sb = stage.getBoundingClientRect();
+    card.style.setProperty('--fromY', Math.round(cb.top + cb.height * 0.35 - (sb.top + sb.height / 2)) + 'px');
+    stage.append(card);
+    stage.classList.add('show');
+    retrigger(card, 'in');
+    if (it.num != null) countUp(amt, it.num, it.pre, it.f); else amt.textContent = it.value;
+    chestAnim('pulse');
+    updateLeft(left);
+    const big = R_RANK[it.r] >= 2 && it.tease;
+    csSparks(rgb, big ? 30 : 12, true);
+    if (big) { csFlash(rgb); csShake(it.r === 'legendary' ? 11 : 7); }
+    revealSound(it.tease ? it.r : it.r === 'epic' ? 'rare' : it.r);
+    haptic(big ? (it.r === 'legendary' ? 60 : 35) : 12);
+    setText($('#csSub'), left > 0 ? `${left} more reward${left > 1 ? 's' : ''} inside` : 'Last reward!');
+    setText($('#csTap'), left > 0 ? 'Tap for the next reward' : 'Tap to see everything');
+    $('#csLive').textContent = `${it.rib}: ${it.value}. ${it.label}.${it.isNew ? ' New!' : ''}`;
+    csLater(() => { cs.busy = false; }, REDUCED ? 120 : 430);
+  };
+  if (it.tease && !REDUCED) {
+    // Suspense: the chest trembles and glows in the reward's color before it pops out.
+    chestScene.style.setProperty('--ic', rgb);
+    chestAnim('tease');
+    tone(180, 0.72, 'sawtooth', 0.02, it.r === 'legendary' ? 900 : 620);
+    haptic(20);
+    setText($('#csSub'), `Something ${RARITY[it.r].label.toLowerCase()}…`);
+    csLater(reveal, 720);
+  } else reveal();
+}
+function showChestSummary() {
+  csClearTimers();
+  const ch = CHESTS[cs.id];
+  cs.state = 'summary';
+  setChestLook(cs.id, 'summary');
+  csShow({ loot: true, actions: true });
+  setText($('#csTitle'), `${ch.name} opened!`);
+  setText($('#csSub'), `${cs.loot.length} rewards`);
   const box = $('#csLoot'); box.textContent = '';
-  loot.forEach((l, i) => {
+  cs.loot.forEach((l, k) => {
     const card = mk('div', `lc r-${l.r}`, `<span class="lg">${l.icon}</span><span class="lv"></span><span class="ll"></span>`);
-    card.querySelector('.lv').textContent = l.value; card.querySelector('.ll').textContent = l.label;
-    card.style.animationDelay = (0.3 + i * 0.16).toFixed(2) + 's';
+    card.querySelector('.lv').textContent = l.value; card.querySelector('.ll').textContent = l.rib;
+    card.style.animationDelay = (k * 0.06).toFixed(2) + 's';
     box.append(card);
   });
-  [523, 784, 1047, 1568].forEach((f, i) => tone(f, 0.35, 'triangle', 0.04, null, i * 0.07));
-  haptic(45);
-  $('#csActions').hidden = false;
+  tone(784, 0.25, 'triangle', 0.035); tone(1047, 0.3, 'triangle', 0.035, null, 0.08);
   const more = chestTotal() > 0;
   $('#csNext').hidden = !more;
-  setText($('#csNext'), S.chests[id] > 0 ? `Open another (${S.chests[id]})` : 'Other chests');
-  recompute(); renderFabs(); bumpLm(); cloudDirty = true; saveLocal();
+  setText($('#csNext'), S.chests[cs.id] > 0 ? `Open another (${S.chests[cs.id]})` : 'Other chests');
+  setTimeout(() => $('#csDone').focus(), 50);
 }
+chestScene.addEventListener('click', (e) => {
+  if (cs.state !== 'revealing' || e.target.closest('.ov-close, .cs-skip, .btn')) return;
+  unlockAudio();
+  nextItem();
+});
+$('#csSkip').addEventListener('click', () => { if (cs.state === 'revealing') showChestSummary(); });
 $('#csNext').addEventListener('click', () => { if (S.chests[cs.id] > 0) showClosedChest(cs.id); else showChestPicker(); });
-function closeChestScene() { chestScene.hidden = true; cs.state = 'pick'; renderFabs(); }
+function closeChestScene() { csClearTimers(); chestScene.hidden = true; cs.state = 'pick'; renderFabs(); }
 $('#csDone').addEventListener('click', closeChestScene);
 $('#csClose').addEventListener('click', closeChestScene);
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (!chestScene.hidden) closeChestScene();
-  else if (!petPanel.hidden) closePetPanel();
+  if (e.key === 'Escape') {
+    if (!chestScene.hidden) closeChestScene();
+    else if (!petPanel.hidden) closePetPanel();
+    return;
+  }
+  const onButton = document.activeElement && document.activeElement.closest && document.activeElement.closest('button');
+  if ((e.key === 'Enter' || e.key === ' ') && !chestScene.hidden && cs.state === 'revealing' && !onButton) { e.preventDefault(); nextItem(); }
 });
 
 /* ================= life stages ================= */
