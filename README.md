@@ -13,6 +13,8 @@ A mobile clicker game about a glowing jellyfish in the deep sea. Tap to make lig
 | `serve.mjs` | Runs `app/` on your computer at http://localhost:8080 to try it. |
 | `app/` | The installable app. Generated, so don't edit it by hand. This is the folder that goes online. |
 | `tools/balance-sim.mjs` | Plays the game with simple rules and prints how long each depth takes. |
+| `tools/make-codes.mjs` | Makes redeem codes for the Shop's supporter packs. |
+| `tools/keys/` | Your secret signing key and the codes you've made. Kept out of Git on purpose. |
 | `.github/workflows/pages.yml` | Publishes `app/` to GitHub Pages whenever `main` changes. |
 | `netlify.toml` | The same for Netlify, if you host there instead. |
 
@@ -75,12 +77,50 @@ The simulator reads the real numbers from `lumen-abyss.html`. Its latest results
 | Hadal Zone (1T) | about 2 days | about 3 days |
 | Challenger Deep (1Qi) | needs a few new generations (Spawn) | same |
 
-## Getting into the app stores (and taking donations)
+## Supporter packs (taking payments)
 
-- **Google Play:** [PWABuilder](https://www.pwabuilder.com) can package the online app as an Android app. A Google Play developer account costs a one-time $25. Paid items inside a Play app have to go through Google Play Billing.
+The Shop sells three packs:
+
+| Pack | Price | What the player gets |
+| --- | --- | --- |
+| Handful of Moonstones | €0.99 | ◆120 |
+| Explorer Chest | €3.99 | ◆700 and the Aurora color (◆100 more if they already have it) |
+| Abyss Patron | €4.99 | All light ×2 forever, a gold star next to their level, a thank-you in the credits, and ◆50 |
+
+The game can't take money by itself, so a sale goes like this:
+
+1. **The player taps Buy.** Your shop page opens in a new tab.
+2. **They pay there.** Any shop that sells digital items works, for example Ko-fi, Gumroad, Lemon Squeezy or a Stripe Payment Link.
+3. **You send them a code.** Many shops can send a code automatically after payment. Otherwise, email it yourself.
+4. **They paste the code** under Shop → **I have a code**. The pack opens like a chest, one reward at a time.
+
+### Set it up once
+
+1. **Signing key.** It's already made: `tools/keys/private.pem`. Back it up somewhere safe, such as a password manager or a USB stick. Never put it in Git or send it to anyone, because whoever has it can make free codes.
+2. **Shop link and prices.** In `lumen-abyss.html`, search for `const SHOP =`. Paste your shop page address into `url`, and change `prices` if you like. Until `url` is filled in, the button says "Shop opens soon".
+3. **Publish.** Run `node build.mjs`, then push to GitHub (or upload `app/`), and republish the claude.ai version.
+
+### Make codes
+
+```powershell
+node tools/make-codes.mjs chest 10
+```
+
+That makes 10 Explorer Chest codes. Use `pouch`, `chest` or `patron`, then how many you want. Every code is printed and also saved in `tools/keys/codes-<pack>.txt`. Serial numbers never repeat.
+
+### Good to know
+
+- **Codes can't be faked.** The game checks each code's signature, and only your private key can make one.
+- **Each code works once per game save.** The game has no server, so it can't see whether another player already used the same code. A buyer could share theirs. That's fine for support packs. For strict one-per-person sales, use the app store billing below.
+- **Prices in the game are just text.** Your shop page decides what's actually charged, so keep the two the same.
+- **If you lose `private.pem`,** run `node tools/make-codes.mjs setup` to make a new key, then publish again. Unused old codes stop working.
+- **Keep chests earn-only.** Selling random chests for real money counts as a loot box, which some countries regulate or ban. The Explorer Chest pack is fine because its contents are fixed and shown before buying.
+
+## Getting into the app stores
+
+- **Google Play:** [PWABuilder](https://www.pwabuilder.com) can package the online app as an Android app. A Google Play developer account costs a one-time $25.
 - **Apple App Store:** PWABuilder can also make an iOS project, but you need a Mac, the Apple Developer Program ($99 per year), and Apple reviews web-based apps more strictly.
-- **Where payments plug in:** the Shop's "Support Lumen Abyss" packs call `grantPack(id)` in `lumen-abyss.html` once a store confirms a purchase. Nothing takes payment yet.
-- **Keep chests earn-only.** Selling random chests for real money counts as a loot box, which some countries regulate or ban. Sell Moonstones, specific pets or colors, or the Patron pack instead.
+- **Payments in store apps:** Google and Apple generally require their own billing for digital items sold inside an app, so a Buy button that links to an outside shop can get an app rejected. For a store version, either leave `SHOP.url` empty or connect the store's billing. When the store confirms a purchase, call `grantPack(id)` in `lumen-abyss.html`. It gives the pack and returns the rewards for `openPackScene(id, rewards)` to show.
 
 ## Test status
 
@@ -91,6 +131,11 @@ Checked:
 - **Music:** the audio engine starts after the first tap and keeps playing the hum and chimes. Nobody has listened to it yet.
 - **Offline:** in real Microsoft Edge, the app opens with its fonts and keeps playing with no connection, even after a single online visit.
 - **Cloud sync** against a simulated Claude storage: a newer cloud save is loaded, and a newer device save is uploaded when you leave the app.
+- **Supporter packs** at phone size, with codes from a throwaway test key:
+  - Real codes are accepted, even with stray spaces, line breaks or lowercase.
+  - Made-up, edited and already-used codes are refused, and so is a second Patron code.
+  - The pack reveal, the Patron ×2 light, star and credits all work and survive a reload. Spawn doesn't reset them.
+  - Buy opens the shop link in a new tab.
 - **Speed:** a frame takes about 2 ms to draw on a computer. On a simulated budget phone (6× slower), the automatic battery saver switches on and frames take about 11 ms.
 
 Still needs a person:
