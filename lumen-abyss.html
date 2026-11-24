@@ -119,7 +119,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   position:absolute;left:50%;bottom:14px;z-index:6;pointer-events:none;
   transform:translate(-50%,14px);opacity:0;transition:opacity .25s ease,transform .25s ease;
   background:rgba(4,17,31,.94);border:1px solid var(--line);border-radius:14px;
-  padding:10px 16px;width:max-content;max-width:calc(100% - 32px);text-align:center;
+  padding:10px 16px;width:max-content;max-width:calc(100% - 150px);text-align:center;
   box-shadow:0 12px 30px rgba(0,0,0,.4);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -533,10 +533,24 @@ input{-webkit-user-select:text;user-select:text}
   .marker{transition:none}
 }
 @media (max-height:640px){
-  .lumens{font-size:clamp(28px,9vw,40px)}
-  .sheet{height:clamp(214px,48%,360px)}
-  .buffs{min-height:0}
+  .hud{padding-block:8px 2px}
+  .lumens{font-size:clamp(26px,8.5vw,38px);margin-top:2px}
+  .bloom{margin-top:6px}
+  .buffs{min-height:0;margin-top:5px}
+  .sheet{height:clamp(200px,44%,320px)}
 }
+/* Phone held sideways: game on the left, shop panel on the right. */
+@media (orientation:landscape) and (max-height:540px){
+  #app{max-width:980px;flex-direction:row}
+  .top{flex:1 1 56%}
+  .sheet{flex:0 0 44%;height:auto;align-self:stretch;border-radius:22px 0 0 22px;border-top:0;border-left:1px solid rgba(127,233,255,.18);box-shadow:-18px 0 40px rgba(0,0,0,.35)}
+}
+/* Very little room for the jellyfish: smaller stage buttons, side by side. */
+#app.compact .fab{width:42px;height:42px;border-radius:14px;bottom:10px}
+#app.compact .fab svg{width:24px;height:24px}
+#app.compact #petFab{left:calc(max(14px,env(safe-area-inset-left,0px)) + 50px)}
+#app.compact .toast{bottom:62px}
+@media (max-width:360px){.toast{max-width:calc(100% - 40px)}#app:not(.compact) .toast{bottom:136px}}
 </style>
 
 <div id="app">
@@ -799,8 +813,10 @@ const ICON = {
 };
 
 /* ================= game data ================= */
-// Real ocean layers. Depth tracks all-time light: 1K lm = 200 m, 1M = 1 km, 1B = 4 km, 1T = 6 km, 1Qa = Challenger Deep.
+// Real ocean layers. Depth tracks all-time light: 1K lm = 200 m, 1M = 1 km, 1B = 4 km, 1T = 6 km, 1Qi = Challenger Deep.
+// The last stretch spans six powers of ten, so the very bottom needs a few Spawns (see tools/balance-sim.mjs).
 const DSTOPS = [0, 200, 1000, 4000, 6000, 10935];
+const DLOG = [0, 3, 6, 9, 12, 18];
 const ZONES = ['Sunlight Zone', 'Twilight Zone', 'Midnight Zone', 'Abyssal Zone', 'Hadal Zone'];
 
 const CREATURES = [
@@ -920,10 +936,10 @@ const petXpNeed = (lv) => Math.floor(40 * Math.pow(1.25, lv - 1));
 
 /* Chests: earned in play, cracked open with taps. Never sold for real money. */
 const CHESTS = {
-  barnacle: { name: 'Barnacle Chest', r: 'common',    taps: 2, light: 600,   ms: [1, 2],   snacks: [0, 1], spec: 0.15, egg: 0,    eggW: [100, 0, 0, 0],  xp: 20,  rgb: '191,243,255', c: ['#9cc0d1', '#38525f', '#d6e4ea', '#e7c67c', '#c8f6ff'] },
-  coral:    { name: 'Coral Chest',    r: 'rare',      taps: 3, light: 1800,  ms: [3, 5],   snacks: [1, 2], spec: 0.4,  egg: 0.06, eggW: [70, 25, 5, 0],  xp: 50,  rgb: '255,160,170', c: ['#ff9a96', '#9a2c45', '#ffd5ca', '#ffe08a', '#ffd6d6'] },
-  pearl:    { name: 'Pearl Chest',    r: 'epic',      taps: 3, light: 7200,  ms: [8, 12],  snacks: [2, 4], spec: 1,    egg: 0.2,  eggW: [45, 35, 17, 3], xp: 120, rgb: '214,190,255', c: ['#dccbff', '#5a4194', '#f5efff', '#ffffff', '#efe6ff'] },
-  abyss:    { name: 'Abyssal Chest',  r: 'legendary', taps: 4, light: 28800, ms: [20, 30], snacks: [5, 8], spec: 2,    egg: 0.45, eggW: [20, 40, 30, 10], xp: 300, rgb: '255,214,140', c: ['#ffd98a', '#7a4a12', '#fff0c4', '#2b1a05', '#fff3cf'], skin: 0.12 },
+  barnacle: { name: 'Barnacle Chest', r: 'common',    light: 600,   ms: [1, 2],   snacks: [0, 1], spec: 0.15, egg: 0,    eggW: [100, 0, 0, 0],  xp: 20,  rgb: '191,243,255', c: ['#9cc0d1', '#38525f', '#d6e4ea', '#e7c67c', '#c8f6ff'] },
+  coral:    { name: 'Coral Chest',    r: 'rare',      light: 1800,  ms: [3, 5],   snacks: [1, 2], spec: 0.4,  egg: 0.06, eggW: [70, 25, 5, 0],  xp: 50,  rgb: '255,160,170', c: ['#ff9a96', '#9a2c45', '#ffd5ca', '#ffe08a', '#ffd6d6'] },
+  pearl:    { name: 'Pearl Chest',    r: 'epic',      light: 7200,  ms: [8, 12],  snacks: [2, 4], spec: 1,    egg: 0.2,  eggW: [45, 35, 17, 3], xp: 120, rgb: '214,190,255', c: ['#dccbff', '#5a4194', '#f5efff', '#ffffff', '#efe6ff'] },
+  abyss:    { name: 'Abyssal Chest',  r: 'legendary', light: 28800, ms: [20, 30], snacks: [5, 8], spec: 2,    egg: 0.45, eggW: [20, 40, 30, 10], xp: 300, rgb: '255,214,140', c: ['#ffd98a', '#7a4a12', '#fff0c4', '#2b1a05', '#fff3cf'], skin: 0.12 },
 };
 const CHEST_IDS = ['barnacle', 'coral', 'pearl', 'abyss'];
 function chestSvg(id) {
@@ -1244,9 +1260,10 @@ const amtFor = (i) => S.buyAmt === 'max' ? Math.max(1, maxAff(i)) : +S.buyAmt;
 
 function depthOf(e) {
   const L = Math.log10(1 + e);
-  if (L >= 15) return DSTOPS[5];
-  const i = Math.floor(L / 3);
-  return DSTOPS[i] + (DSTOPS[i + 1] - DSTOPS[i]) * ((L - i * 3) / 3);
+  if (L >= DLOG[5]) return DSTOPS[5];
+  let i = 0;
+  while (i < 4 && L >= DLOG[i + 1]) i++;
+  return DSTOPS[i] + (DSTOPS[i + 1] - DSTOPS[i]) * ((L - DLOG[i]) / (DLOG[i + 1] - DLOG[i]));
 }
 const depth = () => depthOf(S.allEarned);
 function depthPos(d) {
@@ -1320,8 +1337,9 @@ function toast(title, sub, kind) {
 }
 function nextToast() {
   const t = toastQ.shift();
-  if (!t) { toastBusy = false; return; }
+  if (!t) { toastBusy = false; updateHint(); return; }
   toastBusy = true;
+  elHint.hidden = true;
   toastEl.className = 'toast ' + (t.kind || '');
   setText(toastEl.firstElementChild, t.title);
   setText(toastEl.lastElementChild, t.sub || '');
@@ -1359,7 +1377,28 @@ $('#modalBtn').addEventListener('click', () => {
 });
 
 /* ================= scene ================= */
-let W = 0, H = 0, DPR = 1, hudH = 0, simT = 0;
+let W = 0, H = 0, DPR = 1, hudH = 0, simT = 0, compact = false;
+// Battery saver: switches on by itself if drawing a frame is slow on this device.
+let lowPower = false, speedAcc = 0, speedN = 0;
+function watchSpeed(ms) {
+  if (lowPower) return;
+  speedAcc += ms; speedN++;
+  if (speedN < 90) return;
+  const avg = speedAcc / speedN;
+  speedAcc = 0; speedN = 0;
+  if (avg > 9) { lowPower = true; resize(); }
+}
+// One soft glow image per color, reused every frame instead of building gradients.
+const glowCache = {};
+function glowSprite(rgb) {
+  let c = glowCache[rgb];
+  if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, `rgba(${rgb},0.9)`); gr.addColorStop(0.25, `rgba(${rgb},0.35)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return (glowCache[rgb] = c);
+}
 const jelly = { cx: 0, cy: 0, R: 60, squish: 0, glow: 0, tent: [] };
 let snow = [], flickers = [], bursts = [], ripples = [], floats = [];
 let sparkle = null, nextSparkle = 0, shoal = null, nextShoal = 0, lurker = null, nextLurker = 0;
@@ -1371,7 +1410,7 @@ function initJelly(n) {
   jelly.tent = Array.from({ length: n }, (_, i) => ({ u: ((i + 0.5) / n) * 2 - 1, len: 1.5 + Math.random() * 0.9, ph: Math.random() * 6.283 }));
 }
 function initSnow() {
-  const n = Math.max(30, Math.min(110, Math.round(W * H / 5200))) * (REDUCED ? 0.5 : 1);
+  const n = Math.max(30, Math.min(110, Math.round(W * H / 5200))) * (REDUCED || lowPower ? 0.5 : 1);
   snow = Array.from({ length: n }, () => ({
     x: Math.random() * W, y: Math.random() * H, r: 0.5 + Math.random() * 1.6,
     vy: 5 + Math.random() * 14, ph: Math.random() * 6.283, a: 0.12 + Math.random() * 0.38,
@@ -1380,11 +1419,14 @@ function initSnow() {
 function resize() {
   const r = topEl.getBoundingClientRect();
   if (!r.width || !r.height) return;
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  DPR = lowPower ? 1 : Math.min(2, window.devicePixelRatio || 1);
   W = r.width; H = r.height;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   hudH = hud.offsetHeight;
+  compact = H - hudH < 250;
+  document.getElementById('app').classList.toggle('compact', compact);
+  gaugeEl.hidden = compact;
   const avail = Math.max(120, H - hudH);
   jelly.R = Math.max(32, Math.min(W * 0.21, avail * 0.24, 112));
   const total = jelly.R * 3.2;
@@ -1413,7 +1455,7 @@ function spawnFlicker(big) {
   if (flickers.length > 90) flickers.shift();
 }
 function spawnBurst(x, y, n, col, speed) {
-  if (REDUCED) n = Math.ceil(n / 3);
+  if (REDUCED) n = Math.ceil(n / 3); else if (lowPower) n = Math.ceil(n / 2);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, s = (speed || 120) * (0.4 + Math.random() * 0.8);
     bursts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: 0.5 + Math.random() * 0.4, r: 1.2 + Math.random() * 1.8, c: col || '127,233,255' });
@@ -1555,11 +1597,10 @@ function drawBg(t) {
     else { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); }
   }
   for (const fl of flickers) {
-    const a = Math.sin(Math.PI * fl.life / fl.max);
-    const gr = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.r * 5);
-    gr.addColorStop(0, `rgba(${fl.c},${0.9 * a})`); gr.addColorStop(0.25, `rgba(${fl.c},${0.35 * a})`); gr.addColorStop(1, `rgba(${fl.c},0)`);
-    ctx.fillStyle = gr; ctx.fillRect(fl.x - fl.r * 5, fl.y - fl.r * 5, fl.r * 10, fl.r * 10);
+    ctx.globalAlpha = Math.sin(Math.PI * fl.life / fl.max);
+    ctx.drawImage(glowSprite(fl.c), fl.x - fl.r * 5, fl.y - fl.r * 5, fl.r * 10, fl.r * 10);
   }
+  ctx.globalAlpha = 1;
   ctx.restore();
 }
 
@@ -1693,9 +1734,9 @@ function drawShoal(t) {
   for (const f of shoal.fish) {
     if (!f.alive) continue;
     const s = f.s, x = f.x, y = f.y;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, s * 3.4);
-    g.addColorStop(0, 'rgba(120,255,214,0.32)'); g.addColorStop(1, 'rgba(120,255,214,0)');
-    ctx.fillStyle = g; ctx.fillRect(x - s * 3.4, y - s * 3.4, s * 6.8, s * 6.8);
+    ctx.globalAlpha = 0.38;
+    ctx.drawImage(glowSprite('120,255,214'), x - s * 3.4, y - s * 3.4, s * 6.8, s * 6.8);
+    ctx.globalAlpha = 1;
     ctx.save(); ctx.translate(x, y); ctx.scale(shoal.dir, 1);
     const wig = Math.sin(t * 14 + f.ph) * 0.35;
     ctx.fillStyle = 'rgba(150,255,225,0.55)'; ctx.strokeStyle = 'rgba(215,255,242,0.9)'; ctx.lineWidth = 1;
@@ -1743,7 +1784,7 @@ function drawFx() {
   for (const f of floats) {
     const k = f.life / f.max, a = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
     ctx.font = `700 ${f.s}px Unbounded, "Trebuchet MS", sans-serif`;
-    ctx.shadowColor = `rgba(${f.c},0.8)`; ctx.shadowBlur = 10;
+    if (!lowPower) { ctx.shadowColor = `rgba(${f.c},0.8)`; ctx.shadowBlur = 10; }
     ctx.fillStyle = `rgba(${f.c},${a})`;
     ctx.fillText(f.text, f.x, f.y);
   }
@@ -2013,7 +2054,8 @@ function stirMove(e) {
     const f = i / steps;
     trail.push({ x: prev.x + (x - prev.x) * f + (Math.random() - 0.5) * 6, y: prev.y + (y - prev.y) * f + (Math.random() - 0.5) * 6, life: 0, max: 0.6 + Math.random() * 0.6, r: 1.4 + Math.random() * 2.2 });
   }
-  if (trail.length > 240) trail.splice(0, trail.length - 240);
+  const trailCap = lowPower ? 120 : 240;
+  if (trail.length > trailCap) trail.splice(0, trail.length - trailCap);
   stirAcc += d;
   while (stirAcc >= 70) { stirAcc -= 70; S.stirs++; const v = C.tap * 0.25; gain(v); stirGain += v; }
   if (stirGain > 0 && Math.random() < 0.08) { spawnFloat(x, y - 12, '+' + fmt(stirGain), '140,220,255', 13); stirGain = 0; }
@@ -2096,11 +2138,12 @@ function petXpTo(idx, n) {
 }
 const petXp = (n) => petXpTo(S.pet, n);
 function petHome() {
+  if (compact) return { x: W - 46, y: H - 62 };   // no room on the left: sit in the bottom-right corner
   const x = Math.max(84, W * 0.22), y = Math.min(H - 175, jelly.cy + jelly.R * 1.15);
   return { x, y: Math.max(hudH + 50, y) };
 }
 function petPos(t) { const h = petHome(); return { x: h.x + Math.sin(t * 0.7) * 8, y: h.y + Math.sin(t * 2) * 5 - petHop * 18 }; }
-function eggPos() { const h = petHome(); return activePet() ? { x: h.x + 50, y: h.y + 14 } : h; }
+function eggPos() { const h = petHome(); return activePet() ? { x: h.x + (compact ? -50 : 50), y: h.y + 14 } : h; }
 function spawnHearts(x, y, n, col) {
   for (let i = 0; i < n; i++) hearts.push({ x: x + (Math.random() - 0.5) * 20, y, vy: -30 - Math.random() * 25, vx: (Math.random() - 0.5) * 20, life: 0, max: 1 + Math.random() * 0.4, s: 5 + Math.random() * 3, c: col || '255,150,200' });
   if (hearts.length > 40) hearts.splice(0, hearts.length - 40);
@@ -3306,7 +3349,7 @@ function updateHint() {
   let txt = '';
   if (S.taps < 5) txt = 'Tap the jellyfish';
   else if (S.blooms < 1 && S.taps < 400) txt = 'Tap fast to fill the Bloom meter';
-  elHint.hidden = !txt;
+  elHint.hidden = !txt || toastBusy;
   if (txt) setText(elHint, txt);
 }
 
@@ -3817,7 +3860,7 @@ function buildLog() {
   const d = depth(), zi = zoneIndex(d);
   const nz = $('#nextZone');
   if (zi < 4) nz.innerHTML = `Next: <b>${ZONES[zi + 1]}</b> at ${fmtInt(DSTOPS[zi + 1])} m. You get there at ${fmt(Math.pow(10, 3 * (zi + 1)))} lm all-time.`;
-  else if (d < DSTOPS[5]) nz.innerHTML = 'Next: <b>Challenger Deep</b> at 10,935 m, the deepest point in the ocean. You get there at 1.00Qa lm all-time.';
+  else if (d < DSTOPS[5]) nz.innerHTML = 'Next: <b>Challenger Deep</b> at 10,935 m, the deepest point in the ocean. You get there at 1.00Qi lm all-time, which takes a few new generations from the Spawn tab.';
   else nz.innerHTML = 'You reached <b>Challenger Deep</b>, 10,935 m down. Nothing on Earth lies deeper.';
   const cst = STAGES[stageIdx(S.level)], nst = STAGES[stageIdx(S.level) + 1];
   nz.innerHTML += ` Your jellyfish is ${/^[AEIOU]/.test(cst.name) ? 'an' : 'a'} <b>${cst.name}</b>.${nst ? ` It grows into ${/^[AEIOU]/.test(nst.name) ? 'an' : 'a'} ${nst.name} at Glow Level ${nst.lv}.` : ''}`;
@@ -3834,7 +3877,8 @@ function buildLog() {
     }
   }
   render67Card();
-  setText($('#saveNote'), cloud ? 'Progress saves on this device and syncs to your Claude account, so you can pick it up on your phone or computer.' : 'Progress saves in this browser on this device.');
+  setText($('#saveNote'), (cloud ? 'Progress saves on this device and syncs to your Claude account, so you can pick it up on your phone or computer.' : 'Progress saves in this browser on this device.')
+    + (lowPower ? ' Battery saver graphics are on, because this device is a little slow.' : ''));
 }
 let resetArm = 0;
 const resetBtn = $('#resetBtn');
@@ -4089,7 +4133,9 @@ function frame(ts) {
   else if (wdt > 0) { gain(C.lps * wdt); S.playMs += wdt * 1000; }
   simT += REDUCED ? dt * 0.5 : dt;
   update(dt);
+  const d0 = performance.now();
   draw(simT);
+  watchSpeed(performance.now() - d0);
   bloomTick();
   if (!petPanel.hidden) drawPortrait(simT);
   if (ts - lastUi > 100) { lastUi = ts; hudTick(); }
