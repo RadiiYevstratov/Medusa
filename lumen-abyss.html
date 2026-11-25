@@ -541,6 +541,32 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .look-opt.buy .st{color:var(--violet)}
 .look-opt.armed{border-color:var(--violet);background:rgba(200,166,255,.08)}
 .look-opt.nope{animation:nope .3s ease}
+/* the finale at the Challenger Deep, and the vents after it */
+.finale{z-index:30;background:radial-gradient(ellipse at 50% 35%,rgba(20,50,80,.96),rgba(1,3,8,.99) 70%);justify-content:center;text-align:center}
+.fn-in{position:relative;max-width:420px;margin:auto;display:flex;flex-direction:column;gap:14px;align-items:center;padding:24px 4px}
+.fn-in > *{opacity:0;animation:fnIn .9s ease forwards}
+.fn-in > :nth-child(1){animation-delay:.3s}.fn-in > :nth-child(2){animation-delay:1.1s}.fn-in > :nth-child(3){animation-delay:1.9s}
+.fn-in > :nth-child(4){animation-delay:2.7s}.fn-in > :nth-child(5){animation-delay:3.4s}.fn-in > :nth-child(6){animation-delay:4s}
+@keyframes fnIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fn-depth{font:500 15px var(--f-mono);letter-spacing:.3em;color:var(--glow);text-shadow:0 0 18px var(--glow)}
+.fn-title{margin:0;font:800 clamp(30px,9vw,44px)/1.05 var(--f-display);color:#f2fdff;text-shadow:0 0 30px rgba(127,233,255,.6)}
+.fn-lede{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.fn-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:4px 0;width:100%;text-align:left}
+.fn-stats div{border-top:1px solid var(--line);padding-top:6px}
+.fn-stats dt{font:500 12px var(--f-mono);color:var(--dim);letter-spacing:.05em}
+.fn-stats dd{margin:2px 0 0;font-weight:700;font-size:16px;color:var(--ink)}
+.fn-reward{margin:0;color:var(--spark);font-size:15px;line-height:1.5}
+.fn-sparks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fn-sparks i{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:#bff6ff;box-shadow:0 0 10px #7fe9ff;animation:fnRise linear infinite}
+@keyframes fnRise{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-110vh);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fn-in > *{animation:none;opacity:1}.fn-sparks{display:none}}
+.card.vents{border-color:rgba(255,150,80,.45);background:linear-gradient(160deg,rgba(255,130,60,.1),rgba(255,130,60,.02))}
+.card.vents .name{color:#ffb27a}
+.card.vents .prog i{background:#ff9a5a;box-shadow:0 0 10px #ff9a5a}
+.vent-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.vent-list li{font-size:13.5px;line-height:1.4;color:var(--muted)}
+.vent-list li b{color:#ffd0ae}
+.vent-list li.locked{color:var(--dim)}
 .share-img{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45);background:#02070f;aspect-ratio:4/5}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn-row .btn{flex:1 1 auto}
@@ -807,6 +833,14 @@ a.btn{display:block;text-align:center;text-decoration:none}
           <h3 class="sec">Dive log</h3>
           <dl class="stats" id="stats"></dl>
           <p class="next-zone" id="nextZone"></p>
+          <div class="card vents" id="ventCard" hidden>
+            <div class="ch-txt">
+              <div class="name" id="ventName">Hydrothermal Vents</div>
+              <div class="sub" id="ventSub"></div>
+            </div>
+            <div class="prog" aria-hidden="true"><i id="ventProg"></i></div>
+            <ul class="vent-list" id="ventList"></ul>
+          </div>
           <details class="records" id="records">
             <summary>Depth records <span id="recCount"></span></summary>
             <ol class="rec-list" id="recList"></ol>
@@ -854,6 +888,18 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <div class="overlay" id="petPanel" hidden role="dialog" aria-modal="true" aria-label="Your pet">
     <button class="ov-close" id="ppClose" type="button" aria-label="Close the pet panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="pp" id="ppBody"></div>
+  </div>
+
+  <div class="overlay finale" id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="fnTitle">
+    <div class="fn-sparks" aria-hidden="true"></div>
+    <div class="fn-in">
+      <div class="fn-depth">10,935 m</div>
+      <h2 class="fn-title" id="fnTitle">Challenger Deep</h2>
+      <p class="fn-lede">You reached the deepest point in the ocean. Nothing on Earth lies deeper. Only a few people have ever been down here.</p>
+      <dl class="fn-stats" id="fnStats"></dl>
+      <p class="fn-reward" id="fnReward"></p>
+      <button class="btn" id="fnBtn" type="button">Explore the vents</button>
+    </div>
   </div>
 
   <div class="overlay" id="sharePanel" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
@@ -1104,6 +1150,7 @@ const SKINS = [
   { id: 'gold',    name: 'Golden Medusa', h: 44,  s: 95, g: 18,  gs: 95, cost: 150 },
   { id: 'ghost',   name: 'Hadal Ghost',   h: 205, s: 16, g: 205, gs: 30, req: 'd6000', how: 'Reach 6,000 m' },
   { id: 'aurora',  name: 'Aurora',        h: 0,   s: 90, g: 0,   gs: 90, cost: 220, aurora: true },
+  { id: 'trench',  name: 'Trench Light',  h: 205, s: 35, g: 42,  gs: 95, how: 'Reach the Challenger Deep' },
   { id: 'spring',  name: 'Spring Bloom',  h: 125, s: 75, g: 60,  gs: 90, how: 'Spring Bloom event, late March' },
   { id: 'lure',    name: 'Lure Orange',   h: 30,  s: 100, g: 195, gs: 90, how: 'Anglerfish Night event, late October' },
   { id: 'frost',   name: 'Aurora Frost',  h: 172, s: 70, g: 290, gs: 85, how: 'Aurora Tide event, December' },
@@ -1292,6 +1339,16 @@ const GUARDIANS = [
   { at: 6000, zone: 4, name: 'Trench Leviathan', type: 'serpent', hp: 160, rgb: '120,255,230', c: ['#1d3a44', '#061318'], chest: 'abyss', ms: 30,
     fact: 'Ocean trenches form where one plate of Earth’s crust slides under another.' },
 ];
+/* After the Challenger Deep: the hydrothermal vents. Every further ×10 of all-time light is a Vent Level
+   (+20% light for good and an Abyssal Chest); the first five each reveal a real vent animal. */
+const VENT_ANIMALS = [
+  { name: 'Giant Tube Worm',   fact: 'It has no mouth or gut. Bacteria living inside it turn chemicals from the vent into food, and it can grow over 2 m long.' },
+  { name: 'Pompeii Worm',      fact: 'One of the most heat-tolerant animals known, it lives in tubes on vent chimneys where the water can be scalding hot.' },
+  { name: 'Yeti Crab',         fact: 'It grows bacteria on its hairy arms and waves them through the vent water to feed its little farm.' },
+  { name: 'Scaly-foot Snail',  fact: 'The only animal known to build armor from iron: its foot is covered in iron sulfide scales.' },
+  { name: 'Vent Shrimp',       fact: 'Instead of normal eyes it has a light-sensing patch on its back, perhaps to sense the faint glow of hot vents.' },
+];
+const ventLevel = () => S.finale ? Math.max(0, Math.floor(Math.log10(Math.max(1, S.allEarned)) + 1e-9) - 18) : 0;
 const markChest = (m) => m >= 10000 ? 'abyss' : m >= 4000 || m === 2000 || m === 3000 ? 'pearl' : m >= 1000 ? 'coral' : 'barnacle';
 
 /* Life stages of the player's jellyfish, unlocked by Glow Level. Ephyra and medusa are the real stages. */
@@ -1464,7 +1521,7 @@ const fresh = () => ({
   chests: { barnacle: 0, coral: 0, pearl: 0, abyss: 0 }, chestsOpened: 0, abyssOpened: 0, petFindAt: 0, whales: 0, stirs: 0, petted: 0,
   savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures', unl: {}, depthMark: 0, guard: {},
   migDay: '', season: { key: '', n: 0 }, sigAt: 0, sigBest: 0, sets: {},
-  look: { bell: 'dome', tent: 'fine', trail: 'none' }, owns: {},
+  look: { bell: 'dome', tent: 'fine', trail: 'none' }, owns: {}, finale: 0, ventSeen: 0,
 });
 let S = fresh();
 // Parts of the game that a new player unlocks one at a time (see UNLOCKS). Saves from before this existed get all of them.
@@ -1476,7 +1533,8 @@ function sanitize(o) {
   for (const k of ['lm', 'runEarned', 'allEarned', 'tapEarned', 'taps', 'pearls', 'pearlsEarned', 'spawns', 'sparkles', 'playMs', 'bestRate',
                    'upBought', 'moonstones', 'msEarned', 'goalsDone', 'swapAt', 'chestAt', 'blooms', 'fish', 'flashes', 'meter',
                    'bestCombo', 'peakCombo', 'lurkers', 'dives', 'specFound', 'xp', 'pulsePerfect', 'flawless', 'pulses', 'stage',
-                   'eggProg', 'snacks', 'chestsOpened', 'abyssOpened', 'petFindAt', 'whales', 'stirs', 'petted', 'sigAt', 'sigBest']) {
+                   'eggProg', 'snacks', 'chestsOpened', 'abyssOpened', 'petFindAt', 'whales', 'stirs', 'petted', 'sigAt', 'sigBest',
+                   'finale', 'ventSeen']) {
     const v = +o[k]; f[k] = Number.isFinite(v) && v > 0 ? v : 0;
   }
   f.meter = Math.min(1, f.meter);
@@ -1600,7 +1658,8 @@ function recompute() {
     * (1 + stageBonus() / 100) * (C.moon === 'full' ? 2 : 1)
     * (1 + petBonusPct() / 100)
     * (S.perks.ancient ? 1.5 : 1) * (S.perks.patron ? 2 : 1)
-    * (1 + 0.01 * S.depthMark) * (C.mig ? 2 : 1) * (C.season ? 1.5 : 1) * (1 + setBonus() / 100);
+    * (1 + 0.01 * S.depthMark) * (C.mig ? 2 : 1) * (C.season ? 1.5 : 1) * (1 + setBonus() / 100)
+    * (1 + 0.2 * S.ventSeen);
   gm *= perm;
   let base = 0;
   CREATURES.forEach((c, i) => { C.each[i] = c.rate * cm[i] * gm; base += C.each[i] * S.owned[i]; });
@@ -2304,6 +2363,7 @@ function drawCombo() {
 function draw(t) {
   if (!W) return;
   drawBg(t);
+  drawVents(t);
   drawWhale();
   drawJelly(t);
   drawPulse();
@@ -4045,7 +4105,7 @@ function hudTick() {
   elRateLine.classList.toggle('hot', buffOn('rush') || buffOn('elixir'));
   elRateLine.classList.toggle('tapHot', buffOn('bloom') || buffOn('frenzy') || buffOn('elixir'));
   const d = depth();
-  setText(elZone, ZONES[zoneIndex(d)]);
+  setText(elZone, d >= DSTOPS[5] - 1 ? 'Deepest Point' : ZONES[zoneIndex(d)]);
   setText(elDepth, fmtInt(d) + ' m');
   const pct = (depthPos(d) / 5 * 100).toFixed(2) + '%';
   if (markerEl._top !== pct) { markerEl._top = pct; markerEl.style.top = pct; }
@@ -4742,6 +4802,7 @@ function buildLog() {
   else nz.innerHTML = 'You reached <b>Challenger Deep</b>, 10,935 m down. Nothing on Earth lies deeper.';
   const cst = STAGES[stageIdx(S.level)], nst = STAGES[stageIdx(S.level) + 1];
   nz.innerHTML += ` Your jellyfish is ${/^[AEIOU]/.test(cst.name) ? 'an' : 'a'} <b>${cst.name}</b>.${nst ? ` It grows into ${/^[AEIOU]/.test(nst.name) ? 'an' : 'a'} ${nst.name} at Glow Level ${nst.lv}.` : ''}`;
+  updateVentCard();
   setText($('#recCount'), `${S.depthMark} / ${DEPTH_MARKS.length} · +${S.depthMark}% light`);
   const rl = $('#recList');
   if (rl._n !== S.depthMark) {
@@ -5013,6 +5074,87 @@ function checkEvents() {
     }
   }
 }
+/* The finale at the Challenger Deep, then the hydrothermal vents */
+const finaleEl = $('#finale');
+function checkFinale(canShow) {
+  if (!S.finale && canShow && depth() >= DSTOPS[5] - 1) showFinale();
+  if (S.finale) checkVents();
+}
+function showFinale() {
+  S.finale = Date.now();
+  S.chests.abyss = (S.chests.abyss || 0) + 3; addMs(100); S.skins.trench = 1;
+  recompute(); renderFabs(); cloudDirty = true; saveLocal();
+  const st = [['Time in the deep', fmtDur(S.playMs / 1000)], ['Taps', fmtInt(S.taps)], ['Generations', fmtInt(S.spawns + 1)],
+    ['Animals found', `${specCount()} / ${SPECIES.length}`], ['Guardians beaten', `${Object.keys(S.guard).length} / ${GUARDIANS.length}`], ['Glow Level', fmtInt(S.level)]];
+  const dl = $('#fnStats'); dl.textContent = '';
+  for (const [k, v] of st) { const d = mk('div'); d.append(mk('dt', null, k), mk('dd', null, v)); dl.append(d); }
+  setText($('#fnReward'), '3 Abyssal Chests, ◆100 and the Trench Light color are yours. Below you, the hydrothermal vents are waking up.');
+  const sp = finaleEl.querySelector('.fn-sparks'); sp.textContent = '';
+  if (!REDUCED) for (let k = 0; k < 28; k++) {
+    const i = mk('i'), s = (3 + Math.random() * 5).toFixed(1) + 'px';
+    i.style.left = (Math.random() * 100).toFixed(1) + '%'; i.style.width = i.style.height = s;
+    i.style.animationDuration = (5 + Math.random() * 6).toFixed(1) + 's'; i.style.animationDelay = (Math.random() * 6).toFixed(1) + 's';
+    sp.append(i);
+  }
+  finaleEl.hidden = false;
+  [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 1.2, 'sine', 0.04, null, i * 0.35));
+  haptic(80);
+  setTimeout(() => $('#fnBtn').focus(), REDUCED ? 100 : 4200);
+}
+$('#fnBtn').addEventListener('click', () => {
+  finaleEl.hidden = true;
+  toast('The vents are waking up', 'Every ×10 more light all-time raises the Vent Level: +20% light and an Abyssal Chest. See the Deep tab.', 'spark');
+});
+function checkVents() {
+  const lv = ventLevel();
+  while (S.ventSeen < lv) {
+    S.ventSeen++;
+    S.chests.abyss = (S.chests.abyss || 0) + 1;
+    const an = VENT_ANIMALS[S.ventSeen - 1];
+    toast(`Vent Level ${S.ventSeen}${an ? `: ${an.name}` : ''}`, an ? `${an.fact} +20% light and an Abyssal Chest.` : '+20% light for good and an Abyssal Chest.', 'spark');
+    recompute(); renderFabs(); cloudDirty = true;
+  }
+}
+function updateVentCard() {
+  const card = $('#ventCard');
+  card.hidden = !S.finale;
+  if (!S.finale) return;
+  const lv = S.ventSeen, L = Math.log10(Math.max(1, S.allEarned)), next = 19 + lv;
+  setText($('#ventName'), `Hydrothermal Vents · Level ${lv}`);
+  setText($('#ventSub'), `Hot springs on the sea floor, full of life that needs no sunlight. Level ${lv + 1} at ${fmt(Math.pow(10, next))} lm all-time. Each level gives +20% light and an Abyssal Chest.`);
+  $('#ventProg').style.width = (Math.max(0, Math.min(1, L - (next - 1))) * 100).toFixed(1) + '%';
+  const ul = $('#ventList');
+  if (ul._n !== lv) {
+    ul._n = lv; ul.textContent = '';
+    VENT_ANIMALS.forEach((a, i) => {
+      const li = mk('li', i < lv ? '' : 'locked');
+      if (i < lv) li.append(mk('b', null, a.name + '. '), document.createTextNode(a.fact));
+      else li.textContent = `Level ${i + 1}: an animal still hidden in the vents.`;
+      ul.append(li);
+    });
+  }
+}
+function drawVents(t) {
+  if (!S.finale || depth() < DSTOPS[5] - 1) return;
+  ctx.save();
+  [[0.2, 0.11], [0.62, 0.15], [0.86, 0.08]].forEach(([fx, fh], i) => {
+    const x = W * fx, hgt = H * fh, bw = Math.max(16, W * 0.06), base = H;
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(x, base - hgt, 0, x, base - hgt, bw * 2.4);
+    g.addColorStop(0, `rgba(255,120,40,${0.22 + 0.08 * Math.sin(t * 2 + i)})`); g.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - bw * 2.4, base - hgt - bw * 2.4, bw * 4.8, bw * 4.8);
+    ctx.globalCompositeOperation = 'source-over';
+    for (let k = 0; k < 7; k++) {   // black smoke rising from the chimney
+      const ph = (t * 0.22 + k / 7 + i * 0.17) % 1, r = bw * (0.25 + ph * 0.95);
+      ctx.fillStyle = `rgba(16,18,24,${0.4 * (1 - ph)})`;
+      ctx.beginPath(); ctx.arc(x + Math.sin(t * 0.8 + k) * bw * 0.5 * ph, base - hgt - ph * H * 0.28, r, 0, 6.283); ctx.fill();
+    }
+    ctx.fillStyle = '#0d0b0c';
+    ctx.beginPath(); ctx.moveTo(x - bw, base); ctx.lineTo(x - bw * 0.32, base - hgt); ctx.lineTo(x + bw * 0.32, base - hgt); ctx.lineTo(x + bw, base); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,140,60,0.4)'; ctx.lineWidth = 1; ctx.stroke();
+  });
+  ctx.restore();
+}
 function checkDepthMarks() {
   const d = depth();
   let got = false;
@@ -5066,6 +5208,10 @@ function nextStep() {
   const d = depth(), z = zoneIndex(d);
   if (z < 4) return { txt: `Sink to the ${ZONES[z + 1]}`, k: (d - DSTOPS[z]) / (DSTOPS[z + 1] - DSTOPS[z]), num: `${fmtInt(d)} / ${fmtInt(DSTOPS[z + 1])} m`, go: 'creatures' };
   if (d < DSTOPS[5]) return { txt: 'Reach the Challenger Deep', k: (d - DSTOPS[4]) / (DSTOPS[5] - DSTOPS[4]), num: `${fmtInt(d)} / ${fmtInt(DSTOPS[5])} m`, go: 'creatures' };
+  if (S.finale) {
+    const L = Math.log10(Math.max(1, S.allEarned)), next = 19 + S.ventSeen;
+    return { txt: `Warm the vents to Level ${S.ventSeen + 1}`, k: L - (next - 1), num: `${fmt(S.allEarned)} / ${fmt(Math.pow(10, next))}`, go: 'deep' };
+  }
   return { txt: 'Challenger Deep reached!', k: 1, num: '10,935 m', go: 'deep', ready: true };
 }
 const nextBar = $('#nextBar');
@@ -5244,7 +5390,7 @@ function slowTick() {
   const before = S.buffs.length;
   S.buffs = S.buffs.filter((b) => b.until > t);
   if (S.buffs.length !== before) { recompute(); renderBuffs(); }
-  const canEvent = modal.hidden && petPanel.hidden && chestScene.hidden && sigPanel.hidden && document.visibilityState === 'visible';
+  const canEvent = modal.hidden && petPanel.hidden && chestScene.hidden && sigPanel.hidden && finaleEl.hidden && document.visibilityState === 'visible';
   const calm = canEvent && !guard;   // nothing else starts during a guardian battle
   if (depth() >= 200) {
     if (!nextWhale) scheduleWhale(true);
@@ -5305,6 +5451,7 @@ function slowTick() {
   checkDepthMarks();
   checkEvents();
   checkSets();
+  checkFinale(canEvent && !guard);
   updateNext();
   const dvb = $('#dvBadge');
   dvb.hidden = !unl('dive') || (!dDone && !dIdle);
