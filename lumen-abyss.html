@@ -567,6 +567,15 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .vent-list li{font-size:13.5px;line-height:1.4;color:var(--muted)}
 .vent-list li b{color:#ffd0ae}
 .vent-list li.locked{color:var(--dim)}
+.race-note{margin:0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.race-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:r}
+.race-list li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;padding:8px 10px;border-radius:10px;background:rgba(127,233,255,.04);font-size:14px}
+.race-list li .rk{font:700 13px var(--f-mono);color:var(--dim)}
+.race-list li:nth-child(1) .rk{color:var(--spark)}.race-list li:nth-child(2) .rk{color:#d8e4ee}.race-list li:nth-child(3) .rk{color:#e8a66f}
+.race-list li .nm{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.race-list li .nm small{font:500 11.5px var(--f-mono);color:var(--dim);margin-left:6px}
+.race-list li .sc{font:600 13px var(--f-mono);color:var(--glow)}
+.race-list li.me{background:rgba(127,233,255,.12);outline:1px solid rgba(127,233,255,.35)}
 .share-img{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45);background:#02070f;aspect-ratio:4/5}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn-row .btn{flex:1 1 auto}
@@ -779,6 +788,17 @@ a.btn{display:block;text-align:center;text-decoration:none}
           <h3 class="sec">Goals <span>A new one after every claim</span></h3>
           <div class="stack" id="goalList"></div>
           <p class="foot" id="goalFoot"></p>
+          <h3 class="sec">Weekly race <span id="raceWeek"></span></h3>
+          <div class="card race" id="raceCard">
+            <p class="race-note" id="raceNote">Whoever gathers the most light this week wins. It resets every Monday.</p>
+            <form class="pk-redeem" id="raceJoin" hidden novalidate>
+              <label class="sr-only" for="raceNick">Your name on the board</label>
+              <input id="raceNick" type="text" maxlength="16" autocomplete="off" placeholder="Your name on the board">
+              <button class="btn sm" type="submit">Join</button>
+            </form>
+            <ol class="race-list" id="raceList"></ol>
+            <p class="race-note" id="raceFoot"></p>
+          </div>
         </div>
       </div>
 
@@ -1522,6 +1542,7 @@ const fresh = () => ({
   savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures', unl: {}, depthMark: 0, guard: {},
   migDay: '', season: { key: '', n: 0 }, sigAt: 0, sigBest: 0, sets: {},
   look: { bell: 'dome', tent: 'fine', trail: 'none' }, owns: {}, finale: 0, ventSeen: 0,
+  race: { week: '', base: 0, nick: '', joined: false, rank: 0 },
 });
 let S = fresh();
 // Parts of the game that a new player unlocks one at a time (see UNLOCKS). Saves from before this existed get all of them.
@@ -1554,6 +1575,10 @@ function sanitize(o) {
   else if (+o.allEarned > 0) for (const id of UNLOCK_IDS) f.unl[id] = 1;
   f.migDay = typeof o.migDay === 'string' ? o.migDay.slice(0, 10) : '';
   if (o.sets && typeof o.sets === 'object') for (let z = 0; z < 5; z++) if (o.sets[z]) f.sets[z] = 1;
+  if (o.race && typeof o.race === 'object') {
+    const r = o.race;
+    f.race = { week: typeof r.week === 'string' ? r.week.slice(0, 10) : '', base: Math.max(0, +r.base || 0), nick: cleanNick(r.nick), joined: r.joined === true, rank: Math.max(0, Math.floor(+r.rank) || 0) };
+  }
   for (const part of ['bell', 'tent', 'trail']) {
     for (const x of LOOKS[part]) if (o.owns && o.owns[part + ':' + x.id]) f.owns[part + ':' + x.id] = 1;
     const want = o.look && o.look[part];
@@ -5245,7 +5270,7 @@ function setTab(t) {
   for (const n of ['creatures', 'upgrades', 'dive', 'goals', 'shop', 'deep']) $('#panel-' + n).hidden = n !== t;
   if (t === 'upgrades') buildUpgrades();
   if (t === 'dive') updateDive(true);
-  if (t === 'goals') updateGoals(true);
+  if (t === 'goals') { updateGoals(true); renderRace(); }
   if (t === 'shop') buildShop();
   if (t === 'deep') { updateSpawn(); buildLog(); }
 }
@@ -5331,6 +5356,89 @@ function promptDaily() {
   });
 }
 
+/* ================= weekly race (claude.ai link only) =================
+   Score = light gathered since the week began (weeks start Monday 00:00 UTC). Each player writes one doc,
+   race/<their id>, readable by everyone the game is shared with; only the owner can change someone else's.
+   Names are nicknames players type themselves, never claude.ai profile data. */
+const race = { db: null, uid: null, rows: [], unsub: null, week: '', err: '', writing: false, lastWrite: 0, lastScore: -1 };
+function cleanNick(s) { return String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim(); }
+function isoWeek(d = new Date()) {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+  return `${y}-W${String(w).padStart(2, '0')}`;
+}
+const weekEnds = () => { const d = new Date(), day = d.getUTCDay() || 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 8 - day); };
+const raceScore = () => Math.max(0, S.allEarned - S.race.base);
+function raceRoll() {
+  const wk = isoWeek();
+  if (S.race.week === wk) return;
+  // A new week: reward last week's place, then start counting again from here.
+  if (S.race.week && S.race.joined && S.race.rank) {
+    const r = S.race.rank, ch = r === 1 ? 'abyss' : r === 2 ? 'pearl' : r === 3 ? 'coral' : 'barnacle';
+    S.chests[ch] = (S.chests[ch] || 0) + 1; renderFabs();
+    toast(r <= 3 ? `You came ${['1st', '2nd', '3rd'][r - 1]} in last week’s race!` : 'Last week’s race is over', `${CHESTS[ch].name} for taking part. A new race starts now.`, 'ach');
+  }
+  S.race.week = wk; S.race.base = S.allEarned; S.race.rank = 0; race.lastScore = -1; cloudDirty = true;
+  if (race.db) raceListen();
+}
+function raceListen() {
+  if (race.unsub) race.unsub();
+  race.week = isoWeek(); race.rows = []; race.err = '';
+  race.unsub = race.db.collection('race').where('week', '==', race.week).orderBy('score', 'desc').limit(10).onSnapshot(
+    (snap) => { race.rows = snap.docs.map((d) => ({ id: d.id, ...d.data() })); const i = race.rows.findIndex((r) => r.id === race.uid); if (S.race.joined) S.race.rank = i >= 0 ? i + 1 : 11; renderRace(); },
+    () => { race.err = 'The race board can’t be reached right now.'; renderRace(); });
+}
+async function raceWrite(force) {
+  if (!race.db || !race.uid || !S.race.joined || race.writing) return;
+  const score = Math.floor(raceScore());
+  if (!force && (score === race.lastScore || Date.now() - race.lastWrite < 90000)) return;
+  race.writing = true;
+  try {
+    await race.db.doc('race/' + race.uid).set({ week: isoWeek(), score, depth: Math.floor(depth()), level: S.level, nick: S.race.nick || 'Medusa', at: Date.now() });
+    race.lastScore = score; race.lastWrite = Date.now(); race.err = '';
+  } catch (e) {
+    const code = e && e.code;
+    if (code === 'invalid_argument' || code === 'not_granted') { race.err = 'You can watch the race, but joining needs Contributor access to this game.'; S.race.joined = false; }
+    else if (code === 'quota_exceeded') race.err = 'The race board is full.';
+    renderRace();
+  }
+  race.writing = false;
+}
+async function initRace(db, uid) {
+  race.db = db; race.uid = uid;
+  raceRoll(); raceListen(); renderRace();
+  if (S.race.joined) raceWrite(true);
+}
+function renderRace() {
+  setText($('#raceWeek'), `ends in ${fmtDur((weekEnds() - Date.now()) / 1000)}`);
+  const list = $('#raceList'), join = $('#raceJoin');
+  if (!race.db) {
+    join.hidden = true; list.textContent = '';
+    setText($('#raceNote'), 'The weekly race runs on the claude.ai link of Lumen Abyss, against the people it is shared with.');
+    setText($('#raceFoot'), '');
+    return;
+  }
+  setText($('#raceNote'), 'Whoever gathers the most light this week wins. Top 3 win a chest, everyone who joins gets one. Resets every Monday.');
+  join.hidden = S.race.joined;
+  list.textContent = '';
+  race.rows.forEach((r, i) => {
+    const li = mk('li', r.id === race.uid ? 'me' : '');
+    const nm = mk('span', 'nm'); nm.textContent = cleanNick(r.nick) || 'Medusa';
+    const sm = mk('small'); sm.textContent = `${fmtInt(+r.depth || 0)} m`; nm.append(sm);
+    li.append(mk('span', 'rk', String(i + 1)), nm, mk('span', 'sc', fmt(+r.score || 0)));
+    list.append(li);
+  });
+  setText($('#raceFoot'), race.err || (race.rows.length ? (S.race.joined ? `You: ${fmt(raceScore())} lm this week${S.race.rank > 10 ? ', outside the top 10' : ''}.` : '') : 'No one has joined this week yet. Be the first!'));
+}
+$('#raceJoin').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const nick = cleanNick($('#raceNick').value) || (activePet() ? `${activePet().name}’s keeper` : 'Medusa').slice(0, 16);
+  S.race.nick = nick; S.race.joined = true; cloudDirty = true;
+  unlockAudio(); sfxBuy();
+  raceWrite(true); renderRace();
+});
+
 /* ================= cloud save (per person, private) ================= */
 let cloud = null, cloudDirty = false, cloudBusy = false, tapsSinceCloud = 0;
 async function initCloud() {
@@ -5354,6 +5462,7 @@ async function initCloud() {
     }
     cloud = { ref };
     if (S.allEarned > remoteAll) cloudDirty = true;
+    initRace(db, id);
     if (S.tab === 'deep') buildLog();
   } catch (e) { /* stays a local-only save */ }
 }
@@ -5479,7 +5588,7 @@ function slowTick() {
   if (t - lastAch > 500) { lastAch = t; checkAch(); updateHint(); }
   if (tapsSinceCloud > 0) cloudDirty = true;
   if (t - lastSave > 5000) { lastSave = t; saveLocal(); }
-  if (t - lastCloud > 30000) { lastCloud = t; cloudSave(); }
+  if (t - lastCloud > 30000) { lastCloud = t; cloudSave(); raceRoll(); raceWrite(false); if (S.tab === 'goals') renderRace(); }
 }
 function frame(ts) {
   const dt = Math.min(0.1, Math.max(0, (ts - lastFrame) / 1000));
