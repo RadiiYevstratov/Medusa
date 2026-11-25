@@ -472,6 +472,13 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .mission:focus-visible{outline:2px solid var(--glow);outline-offset:-2px;border-radius:10px}
 .sub-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dex-zones{display:flex;flex-direction:column;gap:14px}
+.dex-zone{border-radius:16px}
+.dz-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 2px 8px;font:600 12.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dz-head span:last-child{text-transform:none;letter-spacing:0;font-family:var(--f-body);font-weight:500;color:var(--dim)}
+.dex-zone.gold{padding:10px;border:1px solid rgba(255,210,122,.55);background:linear-gradient(160deg,rgba(255,210,122,.12),rgba(255,210,122,.02));box-shadow:0 0 22px rgba(255,210,122,.15)}
+.dex-zone.gold .dz-head{color:var(--spark)}
+.dex-zone.gold .dz-head span:last-child{color:var(--spark)}
 .spec{appearance:none;border:1px solid var(--line);border-radius:14px;background:rgba(127,233,255,.03);padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:var(--ink)}
 .spec .sg{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--rc)}
 .spec .sg svg{width:28px;height:28px}
@@ -718,7 +725,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
           </div>
           <h3 class="sec">Bestiary <span id="dexCount">0 / 18 found</span></h3>
           <p class="lede" id="dexBonus"></p>
-          <div class="dex" id="dexGrid"></div>
+          <div class="dex-zones" id="dexGrid"></div>
         </div>
       </div>
 
@@ -1302,6 +1309,10 @@ const SPECIES = [
   { id: 'xeno',      name: 'Giant Xenophyophore', zone: 4, r: 'legendary', b: 'all',   icon: 'cell',    fact: 'A single cell that can grow as big as a fist. One was found over 10,600 m down.' },
 ];
 const SPEC_BY = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
+// Bestiary zone sets: finding every animal of a zone adds this much light for good (Sunlight to Hadal).
+const SET_BONUS = [5, 10, 15, 20, 25];
+const setDone = (z) => SPECIES.every((sp) => sp.zone !== z || specLevel(sp.id) > 0);
+const setBonus = () => ZONES.reduce((a, _, z) => a + (setDone(z) ? SET_BONUS[z] : 0), 0);
 const LV_COPIES = [1, 3, 7, 15, 31];
 const BONUS_TXT = {
   all:   (v) => `+${v}% all light`,
@@ -1411,7 +1422,7 @@ const fresh = () => ({
   pets: [], pet: -1, petHunger: 80, petHappy: 80, petTick: Date.now(), eggs: ['puff'], eggProg: 0, snacks: 2,
   chests: { barnacle: 0, coral: 0, pearl: 0, abyss: 0 }, chestsOpened: 0, abyssOpened: 0, petFindAt: 0, whales: 0, stirs: 0, petted: 0,
   savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures', unl: {}, depthMark: 0, guard: {},
-  migDay: '', season: { key: '', n: 0 }, sigAt: 0, sigBest: 0,
+  migDay: '', season: { key: '', n: 0 }, sigAt: 0, sigBest: 0, sets: {},
 });
 let S = fresh();
 // Parts of the game that a new player unlocks one at a time (see UNLOCKS). Saves from before this existed get all of them.
@@ -1442,6 +1453,7 @@ function sanitize(o) {
   if (o.unl && typeof o.unl === 'object') { for (const id of UNLOCK_IDS) if (o.unl[id]) f.unl[id] = 1; }
   else if (+o.allEarned > 0) for (const id of UNLOCK_IDS) f.unl[id] = 1;
   f.migDay = typeof o.migDay === 'string' ? o.migDay.slice(0, 10) : '';
+  if (o.sets && typeof o.sets === 'object') for (let z = 0; z < 5; z++) if (o.sets[z]) f.sets[z] = 1;
   if (o.season && typeof o.season === 'object' && typeof o.season.key === 'string') f.season = { key: o.season.key.slice(0, 20), n: Math.max(0, Math.floor(+o.season.n) || 0) };
   // Guardians: an older save counts every zone edge it is already past as won.
   if (o.guard && typeof o.guard === 'object') { for (let z = 0; z < GUARDIANS.length; z++) if (o.guard[z]) f.guard[z] = 1; }
@@ -1541,7 +1553,7 @@ function recompute() {
     * (1 + stageBonus() / 100) * (C.moon === 'full' ? 2 : 1)
     * (1 + petBonusPct() / 100)
     * (S.perks.ancient ? 1.5 : 1) * (S.perks.patron ? 2 : 1)
-    * (1 + 0.01 * S.depthMark) * (C.mig ? 2 : 1) * (C.season ? 1.5 : 1);
+    * (1 + 0.01 * S.depthMark) * (C.mig ? 2 : 1) * (C.season ? 1.5 : 1) * (1 + setBonus() / 100);
   gm *= perm;
   let base = 0;
   CREATURES.forEach((c, i) => { C.each[i] = c.rate * cm[i] * gm; base += C.each[i] * S.owned[i]; });
@@ -3857,15 +3869,35 @@ function buildDive() {
   const buddy = SPEC_BY[S.companion];
   setText($('#dexBonus'), (parts.length ? `Your collection gives ${parts.join(', ')}.` : 'Every species you find gives a lasting bonus. Finding the same one again levels it up.')
     + (buddy ? ` Companion: ${buddy.name}, ${Math.round(compBase(buddy) * 60)} taps a minute. Tap an animal to change it.` : ''));
+  // One page per ocean zone. A finished page turns gold and adds light for good.
   const grid = $('#dexGrid'); grid.textContent = '';
-  for (const sp of SPECIES) {
-    const lv = specLevel(sp.id), found = lv > 0;
-    const el = mk('button', `spec r-${sp.r}${found ? ' found' : ''}`, `<span class="sg">${found ? ICON[sp.icon] : ICON.unknown}</span><span class="sn"></span><span class="sl"></span>`);
-    el.type = 'button';
-    el.querySelector('.sn').textContent = found ? sp.name : '???';
-    el.querySelector('.sl').textContent = !found ? ZONES[sp.zone].replace(' Zone', '') : S.companion === sp.id ? 'COMPANION' : `${RARITY[sp.r].label.toUpperCase()} · LV ${lv}`;
-    el.addEventListener('click', () => showSpec(sp));
-    grid.append(el);
+  ZONES.forEach((zn, z) => {
+    const list = SPECIES.filter((sp) => sp.zone === z), got = list.filter((sp) => specLevel(sp.id) > 0).length, done = got === list.length;
+    const page = mk('div', 'dex-zone' + (done ? ' gold' : ''));
+    const head = mk('div', 'dz-head'); head.append(mk('span', null, zn), mk('span', null, done ? `Golden page · +${SET_BONUS[z]}% light` : `${got} / ${list.length} · finish for +${SET_BONUS[z]}%`));
+    const g = mk('div', 'dex');
+    for (const sp of list) {
+      const lv = specLevel(sp.id), found = lv > 0;
+      const el = mk('button', `spec r-${sp.r}${found ? ' found' : ''}`, `<span class="sg">${found ? ICON[sp.icon] : ICON.unknown}</span><span class="sn"></span><span class="sl"></span>`);
+      el.type = 'button';
+      el.querySelector('.sn').textContent = found ? sp.name : '???';
+      el.querySelector('.sl').textContent = !found ? RARITY[sp.r].label.toUpperCase() : S.companion === sp.id ? 'COMPANION' : `${RARITY[sp.r].label.toUpperCase()} · LV ${lv}`;
+      el.addEventListener('click', () => showSpec(sp));
+      g.append(el);
+    }
+    page.append(head, g); grid.append(page);
+  });
+}
+function checkSets() {
+  for (let z = 0; z < ZONES.length; z++) {
+    if (S.sets[z] || !setDone(z)) continue;
+    S.sets[z] = 1;
+    S.chests.pearl = (S.chests.pearl || 0) + 1;
+    recompute(); renderFabs(); cloudDirty = true;
+    if (!REDUCED) retrigger(chestFab, 'pop');
+    toast(`Golden page: ${ZONES[z]}`, `Every ${ZONES[z]} animal found. +${SET_BONUS[z]}% light for good and a Pearl Chest.`, 'ach');
+    sfxAch();
+    if (S.tab === 'dive') updateDive(true);
   }
 }
 
@@ -5087,6 +5119,7 @@ function slowTick() {
   checkUnlocks(true);
   checkDepthMarks();
   checkEvents();
+  checkSets();
   updateNext();
   const dvb = $('#dvBadge');
   dvb.hidden = !unl('dive') || (!dDone && !dIdle);
