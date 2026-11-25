@@ -556,7 +556,35 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .news li{padding-left:14px;position:relative}
 .news li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow)}
 
+/* step-by-step start: hidden parts, locked tabs, new tabs and the Next line */
+.gone{visibility:hidden}
+.reveal{animation:revealIn .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes revealIn{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+.tab.locked{color:rgba(150,180,200,.32)}
+.tab.locked .ti{opacity:.6}
+.tab.nope{animation:nope .3s ease}
+.tab.fresh{color:var(--spark)}
+.tab.fresh .ti{animation:tabNew 1.4s ease-in-out infinite}
+@keyframes tabNew{0%,100%{transform:none}50%{transform:translateY(-2px) scale(1.14);filter:drop-shadow(0 0 7px rgba(255,210,122,.9))}}
+.nextbar{
+  appearance:none;position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:38px;
+  margin:10px max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));padding:8px 12px;
+  border:1px solid rgba(127,233,255,.22);border-radius:12px;background:rgba(127,233,255,.05);color:var(--ink);text-align:left;
+}
+.nextbar:active{background:rgba(127,233,255,.1)}
+.nextbar:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.nx-lab{flex:none;font:600 10px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--glow)}
+.nx-txt{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-num{flex:none;font:500 11.5px/1 var(--f-mono);color:var(--muted)}
+.nx-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(127,233,255,.08)}
+.nx-bar i{display:block;height:100%;width:0;background:var(--glow);box-shadow:0 0 8px var(--glow);transition:width .4s ease}
+.nextbar.done{border-color:rgba(255,210,122,.5);background:rgba(255,210,122,.07)}
+.nextbar.done .nx-lab,.nextbar.done .nx-num{color:var(--spark)}
+.nextbar.done .nx-bar i{background:var(--spark);box-shadow:0 0 8px var(--spark)}
+
 @media (prefers-reduced-motion:reduce){
+  .tab.fresh .ti,.tab.nope{animation:none}
+  .nx-bar i{transition:none}
   .hint{animation:none;opacity:.8}
   .cs-rays,.cs-card-rays,#chestFab,.cs.closed .cs-chest,.cs-chest.charge,.cs-chest.tease,.cs-chest.burst,.cs-chest.pulse,.top.shake,.cs-in.shake,.cs-tap{animation:none}
   .cs-card.in{animation:fadeIn .3s both}
@@ -570,6 +598,12 @@ a.btn{display:block;text-align:center;text-decoration:none}
   .bloom{margin-top:6px}
   .buffs{min-height:0;margin-top:5px}
   .sheet{height:clamp(200px,44%,320px)}
+  .nextbar{margin-top:6px;min-height:31px;padding-block:5px}
+}
+@media (max-width:360px){
+  .nextbar .nx-lab{display:none}
+  .nx-txt{font-size:12.5px}
+  .nx-num{font-size:10.5px}
 }
 /* Phone held sideways: game on the left, shop panel on the right. */
 @media (orientation:landscape) and (max-height:540px){
@@ -615,6 +649,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
   </div>
 
   <section class="sheet" aria-label="Shop">
+    <button class="nextbar" id="nextBar" type="button"><span class="nx-lab">Next</span><span class="nx-txt" id="nxTxt"></span><span class="nx-num" id="nxNum"></span><span class="nx-bar" aria-hidden="true"><i id="nxFill"></i></span></button>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" type="button" data-tab="creatures" id="tab-creatures" aria-controls="panel-creatures" aria-selected="true"><span class="ti" data-i="jelly"></span>Creatures</button>
       <button class="tab" role="tab" type="button" data-tab="upgrades" id="tab-upgrades" aria-controls="panel-upgrades" aria-selected="false"><span class="ti" data-i="up"></span>Upgrades<span class="badge" id="upBadge" hidden></span></button>
@@ -869,6 +904,7 @@ const ICON = {
   dragon: svg('<path d="M3 16c5-5 12-6 18-4l6-3-2 7 2 7-6-3c-6 2-13 1-18-4z"/><path d="M8 16.5l1.5 1.5 1.5-1.5 1.5 1.5"/><circle cx="7" cy="14.5" r="1.3" fill="currentColor"/>'),
   unknown: svg('<circle cx="16" cy="16" r="11" stroke-dasharray="2 3"/><path d="M13 13a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 1.9v.8M16 21.8h.01"/>'),
   crown: svg('<path d="M5 23 3 10l7 5 6-9 6 9 7-5-2 13z"/><path d="M6 27h20"/><circle cx="16" cy="18" r="1.6" fill="currentColor"/>'),
+  lock: svg('<rect x="7" y="14" width="18" height="13" rx="2.5"/><path d="M11 14v-4a5 5 0 0 1 10 0v4"/>'),
   krill: svg('<path d="M24 10c-6-2-14 1-15 8 0 3 2 5 5 5"/><path d="M24 10c1 5-2 9-7 11"/><path d="M24 10l4-3M24 10l4 1M12 15l-2 3M15 17l-2 3M18 18l-1 3"/>'),
   egg: svg('<path d="M16 4c5 0 9 8 9 14a9 9 0 0 1-18 0c0-6 4-14 9-14z"/><path d="M11 17l3 2 3-3 3 3"/>'),
   music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5v5H7l4.5 4v-13L7 9.5H3.5z"/><path d="M15.5 16V8.5l5-1.5v7.5"/><circle cx="14" cy="16.2" r="1.6"/><circle cx="19" cy="14.7" r="1.6"/></svg>',
@@ -1228,10 +1264,12 @@ const fresh = () => ({
   bestCombo: 0, peakCombo: 0, lurkers: 0, dives: 0, subs: [null], specs: {}, specFound: 0, xp: 0, level: 1,
   companion: '', music: true, pulsePerfect: 0, flawless: 0, pulses: 0, stage: 0, mode67: false, redeemed: [],
   pets: [], pet: -1, petHunger: 80, petHappy: 80, petTick: Date.now(), eggs: ['puff'], eggProg: 0, snacks: 2,
-  chests: { barnacle: 1, coral: 0, pearl: 0, abyss: 0 }, chestsOpened: 0, abyssOpened: 0, petFindAt: 0, whales: 0, stirs: 0, petted: 0,
-  savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures',
+  chests: { barnacle: 0, coral: 0, pearl: 0, abyss: 0 }, chestsOpened: 0, abyssOpened: 0, petFindAt: 0, whales: 0, stirs: 0, petted: 0,
+  savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures', unl: {},
 });
 let S = fresh();
+// Parts of the game that a new player unlocks one at a time (see UNLOCKS). Saves from before this existed get all of them.
+const UNLOCK_IDS = ['bloom', 'upgrades', 'level', 'ms', 'goals', 'pet', 'shop', 'deep', 'dive', 'moon'];
 
 function sanitize(o) {
   const f = fresh();
@@ -1255,6 +1293,8 @@ function sanitize(o) {
   f.companion = typeof o.companion === 'string' && f.specs[o.companion] ? o.companion : '';
   f.music = o.music !== false;
   f.mode67 = o.mode67 === true;
+  if (o.unl && typeof o.unl === 'object') { for (const id of UNLOCK_IDS) if (o.unl[id]) f.unl[id] = 1; }
+  else if (+o.allEarned > 0) for (const id of UNLOCK_IDS) f.unl[id] = 1;
   f.redeemed = Array.isArray(o.redeemed) ? o.redeemed.filter((x) => typeof x === 'string' && /^(pouch|chest|patron)\.\d{5}$/.test(x)).slice(-500) : [];
   if (Array.isArray(o.pets)) {
     const seen = {};
@@ -1993,7 +2033,7 @@ function handleTap(x, y) {
   if (sparkle && Math.hypot(x - sparkle.x, y - sparkle.y) < 48) { catchSparkle(); return; }
   if (lurker && !lurker.leaving && Math.hypot(x - lurker.x, y - lurker.y) < lurker.size * 1.45) { hitLurker(x, y); return; }
   if (activePet()) { const pp = petPos(simT); if (Math.hypot(x - pp.x, y - pp.y) < 28) { petPet(); return; } }
-  if (S.eggs.length) {
+  if (S.eggs.length && unl('pet')) {
     const ep = eggPos(simT);
     if (Math.hypot(x - ep.x, y - ep.y) < 26) {
       eggTap(4); spawnBurst(ep.x, ep.y, 6, '255,240,200', 80);
@@ -2018,7 +2058,7 @@ function doTap(x, y, auto) {
   if (!auto) {
     S.taps++; tapsSinceCloud++; lastTapAt = performance.now();
     addXp(isFlash ? 3 : 1);
-    if (S.eggs.length) eggTap(1);
+    if (S.eggs.length && unl('pet')) eggTap(1);
     if (activePet() && ++petTapAcc >= 20) { petTapAcc = 0; petXp(1); }
     if (!blooming) { S.meter = Math.min(1, S.meter + bloomFill()); if (S.meter >= 1) startBloom(); }
     if (S.mode67) six7Tap(x, y);
@@ -2438,7 +2478,7 @@ function drawPet(t) {
     }
     ctx.restore();
   }
-  if (S.eggs.length) {
+  if (S.eggs.length && unl('pet')) {
     const e = eggPos(), k = S.eggProg / EGG_NEED;
     drawEgg(ctx, e.x, e.y, p ? 0.9 : 1.15, t, S.eggs[0], k);
     ctx.save(); ctx.strokeStyle = 'rgba(255,214,140,0.85)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
@@ -2454,7 +2494,7 @@ function renderFabs() {
   chestFab.hidden = n === 0;
   setText($('#chestCount'), String(n));
   const p = activePet();
-  petFab.hidden = !p && !S.eggs.length;
+  petFab.hidden = !unl('pet') || (!p && !S.eggs.length);
   const want = p ? 'pet' : 'egg';
   if (petFab._k !== want) { petFab._k = want; petFab.innerHTML = (p ? ICON.heart : ICON.egg) + '<span class="badge" id="petBadge" hidden>!</span>'; }
   const needy = !!p && (S.petHunger < 35 || S.petHappy < 35);
@@ -3458,7 +3498,7 @@ function renderBuffs() {
   elBuffs.textContent = '';
   document.getElementById('app').classList.toggle('mode67', !!S.mode67);
   if (S.mode67) { const c67 = mk('span', 'chip m67'); c67._static = true; c67.textContent = '67 MODE'; elBuffs.append(c67); }
-  if (C.moon) {
+  if (C.moon && unl('moon')) {
     const mc = mk('span', 'chip moon');
     mc._static = true; mc.textContent = C.moon === 'full' ? 'Full moon ×2' : 'New moon · fish ×3';
     elBuffs.append(mc);
@@ -3484,11 +3524,14 @@ soundBtn.addEventListener('click', () => {
   if (!S.muted) { unlockAudio(); tone(660, 0.12, 'sine', 0.04); if (S.music) setTimeout(musicStep, 300); }
   toast(S.muted ? 'Sound off' : S.music ? 'Music and sound on' : 'Music off', S.muted ? 'Tap the speaker again for music and sound' : '');
 });
-msChip.addEventListener('click', () => { unlockAudio(); setTab('shop'); });
+msChip.addEventListener('click', () => {
+  unlockAudio();
+  if (unl('shop')) setTab('shop');
+  else toast(`◆${fmtInt(S.moonstones)} Moonstones`, 'Save them up. You can spend them in the Shop from Glow Level 6.', 'pearl');
+});
 function updateHint() {
   let txt = '';
   if (S.taps < 5) txt = 'Tap the jellyfish';
-  else if (S.blooms < 1 && S.taps < 400) txt = 'Tap fast to fill the Bloom meter';
   elHint.hidden = !txt || toastBusy;
   if (txt) setText(elHint, txt);
 }
@@ -4091,15 +4134,118 @@ resetBtn.addEventListener('click', () => {
     return;
   }
   resetArm = 0; resetBtn.classList.remove('armed'); resetBtn.textContent = 'Erase all progress';
-  const muted = S.muted;
-  S = fresh(); S.muted = muted; S.tab = 'deep';
+  const muted = S.muted, seen = S.unl;
+  S = fresh(); S.muted = muted; S.tab = 'deep'; S.unl = seen;   // someone starting over already knows the game, so nothing locks again
   recompute(); ensureGoals(); renderBuffs(); buildCreatures(); buildUpgrades(); buildLog(); updateHint();
   saveLocal(); cloudDirty = true; cloudSave();
   toast('Progress erased', 'A single jellyfish drifts in the sunlit shallows again.');
 });
 
+/* ================= step-by-step start ================= */
+// A new player starts with the jellyfish and the Creatures tab. Everything else appears as they play.
+const UNLOCKS = [
+  { id: 'bloom', test: () => S.taps >= 5 },
+  { id: 'upgrades', tab: 'upgrades', how: 'Buy a creature, then gather a little more light.',
+    test: () => S.upBought > 0 || (S.buys.some((n) => n > 0) && visibleUpgrades().length > 0),
+    news: ['New: Upgrades', 'Make your taps and creatures stronger'] },
+  { id: 'level', test: () => S.level >= 2 },
+  { id: 'ms', test: () => S.msEarned > 0 },
+  { id: 'goals', tab: 'goals', how: 'Opens at Glow Level 3.', test: () => S.level >= 3, news: ['New: Goals', 'Small tasks that pay Moonstones'] },
+  { id: 'pet', test: () => S.level >= 4 || S.pets.length > 0 || S.eggs.length > 1, news: ['An egg drifted in!', 'Tap it to help it hatch into a pet'] },
+  { id: 'shop', tab: 'shop', how: 'Opens at Glow Level 6.', test: () => S.level >= 6, news: ['New: Shop', 'Spend Moonstones on boosts, perks and colors'] },
+  { id: 'deep', tab: 'deep', how: 'Opens at Glow Level 8.', test: () => S.level >= 8, news: ['New: Deep', 'Your dive log, milestones and settings'] },
+  { id: 'dive', tab: 'dive', how: 'Opens in the Twilight Zone, 200 m down.', test: () => depth() >= 200, news: ['Twilight Zone reached', 'New: Dive. Send your submersible to explore'] },
+  { id: 'moon', test: () => depth() >= 200 },
+];
+const unl = (id) => !!S.unl[id];
+function checkUnlocks(announce) {
+  let changed = false;
+  for (const u of UNLOCKS) {
+    if (S.unl[u.id] || !u.test()) continue;
+    S.unl[u.id] = 1; changed = true;
+    if (!announce) continue;
+    if (u.news) toast(u.news[0], u.news[1], 'pearl');
+    if (u.tab) $('#tab-' + u.tab).classList.add('fresh');
+    const el = { bloom: elBloom, level: elLvl.parentNode, ms: msChip, moon: moonBtn }[u.id];
+    if (el && !REDUCED) setTimeout(() => retrigger(el, 'reveal'), 30);
+    if (u.id === 'pet' && W && S.eggs.length) { const e = eggPos(); spawnBurst(e.x, e.y, 22, '255,240,200', 160); }
+  }
+  if (changed) { applyUnlocks(); cloudDirty = true; }
+}
+function applyUnlocks() {
+  for (const u of UNLOCKS) {
+    if (!u.tab) continue;
+    const b = $('#tab-' + u.tab), ti = b.querySelector('.ti'), locked = !unl(u.id);
+    if (b._locked === locked) continue;
+    b._locked = locked;
+    b.classList.toggle('locked', locked);
+    ti.innerHTML = locked ? ICON.lock : ICON[ti.dataset.i];
+    b.setAttribute('aria-disabled', String(locked));
+  }
+  elBloom.classList.toggle('gone', !unl('bloom'));
+  elLvl.parentNode.classList.toggle('gone', !unl('level'));
+  msChip.hidden = !unl('ms');
+  moonBtn.hidden = !unl('moon');
+  if (S.tab !== 'creatures' && $('#tab-' + S.tab)._locked) setTab('creatures');
+  renderBuffs(); renderFabs();
+}
+const tabLocked = (t) => { const u = UNLOCKS.find((x) => x.tab === t); return !!u && !unl(u.id); };
+
+// The "Next" line under the stage: always one clear thing to do.
+function nextStep() {
+  if (!S.buys.some((n) => n > 0)) {
+    const c = costOf(0, 1);
+    return { txt: `Buy your first ${CREATURES[0].name}`, k: S.lm / c, num: `${fmtInt(Math.min(S.lm, c))} / ${fmt(c)} lm`, go: 'creatures' };
+  }
+  if (S.blooms < 1) return { txt: 'Tap fast to fill the Bloom meter', k: S.meter, num: Math.floor(S.meter * 100) + '%', go: 'bloom' };
+  if (S.upBought < 1 && unl('upgrades')) {
+    const u = visibleUpgrades().sort((a, b) => a.cost - b.cost)[0];
+    if (u) return { txt: u.name.length > 14 ? `Buy ${u.name}` : `Buy the ${u.name} upgrade`, k: S.lm / u.cost, num: `${fmt(Math.min(S.lm, u.cost))} / ${fmt(u.cost)} lm`, go: 'upgrades' };
+  }
+  if (S.chestsOpened < 1 && chestTotal() > 0) return { txt: 'Open your first chest', k: 1, num: 'Ready', go: 'chest', ready: true };
+  if (unl('pet') && !S.pets.length && S.eggs.length) return { txt: 'Hatch your egg: tap it', k: S.eggProg / EGG_NEED, num: Math.floor(S.eggProg / EGG_NEED * 100) + '%', go: 'pet' };
+  if (unl('goals') && goalsClaimable() > 0) return { txt: 'Collect your finished goal', k: 1, num: 'Ready', go: 'goals', ready: true };
+  // Spawning pays off once it would at least double the pearl bonus (and give 5 or more).
+  const pp = pendingPearls();
+  if (unl('deep') && pp >= Math.max(5, S.pearls)) {
+    const x = (1 + 0.1 * (S.pearls + pp)) / (1 + 0.1 * S.pearls);
+    return { txt: `Spawn for +${fmt(pp)} Abyss Pearls`, k: 1, num: `×${x < 10 ? x.toFixed(1) : fmt(x)} light`, go: 'deep', ready: true };
+  }
+  const vis = visibleCreatureCount();
+  if (vis < CREATURES.length) {
+    const c = CREATURES[vis], need = c.cost * 0.35;
+    return { txt: S.buys[vis] > 0 ? `Find ${c.short} again` : 'Discover a new creature', k: S.runEarned / need, num: `${fmt(S.runEarned)} / ${fmt(need)} lm`, go: 'creatures' };
+  }
+  const d = depth(), z = zoneIndex(d);
+  if (z < 4) return { txt: `Sink to the ${ZONES[z + 1]}`, k: (d - DSTOPS[z]) / (DSTOPS[z + 1] - DSTOPS[z]), num: `${fmtInt(d)} / ${fmtInt(DSTOPS[z + 1])} m`, go: 'creatures' };
+  if (d < DSTOPS[5]) return { txt: 'Reach the Challenger Deep', k: (d - DSTOPS[4]) / (DSTOPS[5] - DSTOPS[4]), num: `${fmtInt(d)} / ${fmtInt(DSTOPS[5])} m`, go: 'creatures' };
+  return { txt: 'Challenger Deep reached!', k: 1, num: '10,935 m', go: 'deep', ready: true };
+}
+const nextBar = $('#nextBar');
+let nextGo = '';
+function updateNext() {
+  const s = nextStep(), k = Math.max(0, Math.min(1, s.k || 0));
+  nextGo = s.go;
+  setText($('#nxTxt'), s.txt);
+  setText($('#nxNum'), s.num);
+  const w = (k * 100).toFixed(1) + '%', fill = $('#nxFill');
+  if (fill._w !== w) { fill._w = w; fill.style.width = w; }
+  nextBar.classList.toggle('done', !!s.ready);
+  const label = `Next: ${s.txt}, ${s.num}`;
+  if (nextBar._l !== label) { nextBar._l = label; nextBar.setAttribute('aria-label', label); }
+}
+nextBar.addEventListener('click', () => {
+  unlockAudio();
+  if (nextGo === 'chest') openChestScene();
+  else if (nextGo === 'pet') openPetPanel();
+  else if (nextGo === 'bloom') { if (!REDUCED) retrigger(elBloom, 'reveal'); toast('Bloom', 'Tap the jellyfish quickly. When the meter is full, every tap is worth ×5 for a while.'); }
+  else if (nextGo) setTab(nextGo);
+});
+
 /* ================= tabs ================= */
 function setTab(t) {
+  if (tabLocked(t)) t = 'creatures';
+  $('#tab-' + t).classList.remove('fresh');
   S.tab = t;
   document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
   for (const n of ['creatures', 'upgrades', 'dive', 'goals', 'shop', 'deep']) $('#panel-' + n).hidden = n !== t;
@@ -4109,10 +4255,15 @@ function setTab(t) {
   if (t === 'shop') buildShop();
   if (t === 'deep') { updateSpawn(); buildLog(); }
 }
-document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+  const u = UNLOCKS.find((x) => x.tab === b.dataset.tab);
+  if (u && !unl(u.id)) { sfxNope(); retrigger(b, 'nope'); toast(`${u.tab[0].toUpperCase() + u.tab.slice(1)} is still locked`, u.how); return; }
+  setTab(b.dataset.tab);
+}));
 
 /* ================= achievements ================= */
 function checkAch() {
+  if (S.taps < 20) return;   // let a new player tap a little before milestones start popping up
   let got = false;
   for (const a of ACH) {
     if (S.ach[a.id]) continue;
@@ -4166,6 +4317,7 @@ function migrate() {
     '<li><b>Stir the water.</b> Swipe across the screen to leave a glowing trail of plankton. Every swirl adds a little light.</li>',
     '<li><b>Whale song.</b> Now and then a sperm whale glides past in the dark and makes your creatures glow brighter.</li>');
   S.chests.coral = (S.chests.coral || 0) + 1;
+  S.chests.barnacle = (S.chests.barnacle || 0) + 1;
   if (S.allEarned > 0) {
     queueModal({
       eyebrow: 'New in the deep', title: 'Lumen Abyss got deeper',
@@ -4215,7 +4367,7 @@ function adoptRemote(remote) {
   const muted = S.muted;
   S = sanitize(remote); S.muted = muted;
   modalQ.length = 0; modalCur = null; modal.hidden = true;
-  ensureSubs(); autoCompanion(); recompute(); ensureGoals(); renderBuffs(); applyMute(); setBuyAmt(S.buyAmt); buildCreatures(); setTab(S.tab);
+  ensureSubs(); autoCompanion(); recompute(); ensureGoals(); checkUnlocks(false); applyUnlocks(); renderBuffs(); applyMute(); setBuyAmt(S.buyAmt); buildCreatures(); setTab(S.tab);
   updateHint();
   lastWall = Date.now();
   away((Date.now() - S.savedAt) / 1000);
@@ -4268,7 +4420,8 @@ function slowTick() {
     recompute();
     if (C.moon !== before) {
       renderBuffs();
-      if (C.moon === 'full') toast('The full moon rises', 'Full Moon Spawning: all light ×2', 'pearl');
+      if (!unl('moon')) { /* the moon still counts, it's just not shown yet */ }
+      else if (C.moon === 'full') toast('The full moon rises', 'Full Moon Spawning: all light ×2', 'pearl');
       else if (C.moon === 'new') toast('The moon goes dark', 'Dark Water: shoal fish ×3', 'pearl');
     }
     renderMoon();
@@ -4297,8 +4450,10 @@ function slowTick() {
       if (!s.notified) { s.notified = true; toast('Your submersible surfaced', 'Collect its dive report in the Dive tab', 'fish'); }
     }
   }
+  checkUnlocks(true);
+  updateNext();
   const dvb = $('#dvBadge');
-  dvb.hidden = !dDone && !dIdle;
+  dvb.hidden = !unl('dive') || (!dDone && !dIdle);
   dvb.classList.toggle('dot', !dDone && dIdle > 0);
   setText(dvb, dDone ? String(dDone) : '');
   if (S.tab === 'dive') updateDive(false);
@@ -4311,14 +4466,14 @@ function slowTick() {
   const vu = visibleUpgrades();
   const sig = vu.map((u) => u.id).join(',');
   const affordable = vu.filter((u) => S.lm >= u.cost).length;
-  const ub = $('#upBadge'); ub.hidden = affordable === 0; setText(ub, String(affordable));
+  const ub = $('#upBadge'); ub.hidden = affordable === 0 || !unl('upgrades'); setText(ub, String(affordable));
   if (S.tab === 'upgrades') { if (sig !== uSig) buildUpgrades(); else updateUpgrades(); }
-  const gc = goalsClaimable(), gb = $('#goBadge'); gb.hidden = gc === 0; setText(gb, String(gc));
+  const gc = goalsClaimable(), gb = $('#goBadge'); gb.hidden = gc === 0 || !unl('goals'); setText(gb, String(gc));
   if (S.tab === 'goals') updateGoals(false);
-  $('#shBadge').hidden = !chestReady();
+  $('#shBadge').hidden = !chestReady() || !unl('shop');
   if (S.tab === 'shop') updateShop();
   const pp = pendingPearls(), sb = $('#spBadge');
-  sb.hidden = pp < 1; setText(sb, '+' + fmtInt(pp));
+  sb.hidden = pp < 1 || !unl('deep'); setText(sb, '+' + fmtInt(pp));
   if (S.tab === 'deep') { updateSpawn(); if (t - lastLog > 1000) { lastLog = t; buildLog(); } }
   if (t - lastAch > 500) { lastAch = t; checkAch(); updateHint(); }
   if (tapsSinceCloud > 0) cloudDirty = true;
@@ -4364,6 +4519,7 @@ function start(hotData) {
   if (!fromHot) loadLocal();
   document.querySelectorAll('.ti').forEach((e) => { e.innerHTML = ICON[e.dataset.i] || ''; });
   petDecay(); ensureSubs(); autoCompanion(); initJelly(); buildGauge(); recompute(); ensureGoals(); applyMute();
+  checkUnlocks(false); applyUnlocks();
   setBuyAmt(S.buyAmt); buildCreatures(); setTab(S.tab); renderBuffs(); updateHint();
   resize();
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(topEl); else window.addEventListener('resize', resize);
@@ -4379,8 +4535,9 @@ function start(hotData) {
   renderFabs();
   const pet0 = activePet();
   if (pet0 && (S.petHunger < 35 || S.petHappy < 35)) toast(`${pet0.name} missed you`, 'Tap the heart button to feed it and pet it.', 'pearl');
-  if (C.moon === 'full') toast('Full moon tonight', 'Full Moon Spawning: all light ×2', 'pearl');
-  else if (C.moon === 'new') toast('New moon tonight', 'Dark Water: shoal fish ×3', 'pearl');
+  if (unl('moon') && C.moon === 'full') toast('Full moon tonight', 'Full Moon Spawning: all light ×2', 'pearl');
+  else if (unl('moon') && C.moon === 'new') toast('New moon tonight', 'Dark Water: shoal fish ×3', 'pearl');
+  updateNext();
   requestAnimationFrame(frame);
   initCloud();
 }

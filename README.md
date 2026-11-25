@@ -131,6 +131,13 @@ Checked:
 - **Music:** the audio engine starts after the first tap and keeps playing the hum and chimes. Nobody has listened to it yet.
 - **Offline:** in real Microsoft Edge, the app opens with its fonts and keeps playing with no connection, even after a single online visit.
 - **Cloud sync** against a simulated Claude storage: a newer cloud save is loaded, and a newer device save is uploaded when you leave the app.
+- **A new player's start:**
+  - The game opens with just the jellyfish, the Creatures tab and a "Next" line.
+  - Other tabs show a lock until they open, and tapping one says when it will.
+  - Things appear in this order: Bloom meter, Upgrades, Moonstones, first chest, Glow Level, then Dive and the moon at the Twilight Zone, Goals, the pet egg, Shop, and Deep.
+  - At a normal tapping pace, everything is open after about 3–4 minutes.
+  - Saves from before this change keep everything unlocked.
+  - The Next line was followed from the first creature to the Challenger Deep, at 320×568, 375×812 and sideways.
 - **Supporter packs** at phone size, with codes from a throwaway test key:
   - Real codes are accepted, even with stray spaces, line breaks or lowercase.
   - Made-up, edited and already-used codes are refused, and so is a second Patron code.
