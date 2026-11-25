@@ -511,6 +511,18 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .rec-list li.got{color:var(--muted)}
 .rec-list li b{display:inline-block;min-width:68px;font:600 12.5px var(--f-mono);color:var(--dim)}
 .rec-list li.got b{color:#8cffd9}
+.sig-card .ico{width:40px;height:40px;flex:none;display:grid;place-items:center;color:var(--spark)}
+.sig-card .ico svg{width:30px;height:30px}
+.sig-pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,300px);margin:6px auto 0}
+.sig-pad{appearance:none;aspect-ratio:1;border-radius:50%;border:2px solid rgba(var(--pc),.45);cursor:pointer;
+  background:radial-gradient(circle at 50% 42%,rgba(var(--pc),.55),rgba(var(--pc),.12) 62%,rgba(2,10,20,.6));opacity:.42;
+  transition:opacity .12s ease,transform .12s ease,box-shadow .12s ease}
+.sig-pad.lit{opacity:1;transform:scale(1.06);box-shadow:0 0 34px rgba(var(--pc),.85),inset 0 0 30px rgba(255,255,255,.35)}
+.sig-pad:disabled{cursor:default}
+.sig-pad:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.sig-status{margin:0;text-align:center;font:600 15px/1.4 var(--f-body);min-height:1.4em}
+.sig-status.good{color:var(--spark)}
+@media (prefers-reduced-motion:reduce){.sig-pad{transition:none}.sig-pad.lit{transform:none}}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn-row .btn{flex:1 1 auto}
 .sv-code{width:100%;min-height:120px;resize:vertical;border:1px solid rgba(127,233,255,.3);background:rgba(2,10,20,.6);color:var(--ink);border-radius:12px;padding:10px 12px;font:500 12px/1.45 var(--f-mono);word-break:break-all}
@@ -697,6 +709,13 @@ a.btn{display:block;text-align:center;text-decoration:none}
       <div class="panel" id="panel-dive" role="tabpanel" aria-labelledby="tab-dive" hidden>
         <div class="stack">
           <div class="stack" id="subList"></div>
+          <div class="card sig-card">
+            <div class="card-head">
+              <span class="ico" data-i="flash" aria-hidden="true"></span>
+              <div class="ch-txt"><div class="name">Light signals</div><div class="sub" id="sigSub">Deep-sea animals talk in flashes. Repeat the pattern.</div></div>
+              <button class="btn sm" id="sigBtn" type="button">Play</button>
+            </div>
+          </div>
           <h3 class="sec">Bestiary <span id="dexCount">0 / 18 found</span></h3>
           <p class="lede" id="dexBonus"></p>
           <div class="dex" id="dexGrid"></div>
@@ -807,6 +826,16 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <div class="overlay" id="petPanel" hidden role="dialog" aria-modal="true" aria-label="Your pet">
     <button class="ov-close" id="ppClose" type="button" aria-label="Close the pet panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="pp" id="ppBody"></div>
+  </div>
+
+  <div class="overlay" id="sigPanel" hidden role="dialog" aria-modal="true" aria-labelledby="sgTitle">
+    <button class="ov-close" id="sgClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="pp">
+      <div><div class="pp-name" id="sgTitle">Light signals</div><div class="pp-sub" id="sgSub"></div></div>
+      <div class="sig-pads" id="sgPads"></div>
+      <p class="sig-status" id="sgStatus" role="status" aria-live="polite"></p>
+      <button class="btn" id="sgStart" type="button">Start</button>
+    </div>
   </div>
 
   <div class="overlay" id="savePanel" hidden role="dialog" aria-modal="true" aria-labelledby="svTitle">
@@ -1382,7 +1411,7 @@ const fresh = () => ({
   pets: [], pet: -1, petHunger: 80, petHappy: 80, petTick: Date.now(), eggs: ['puff'], eggProg: 0, snacks: 2,
   chests: { barnacle: 0, coral: 0, pearl: 0, abyss: 0 }, chestsOpened: 0, abyssOpened: 0, petFindAt: 0, whales: 0, stirs: 0, petted: 0,
   savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures', unl: {}, depthMark: 0, guard: {},
-  migDay: '', season: { key: '', n: 0 },
+  migDay: '', season: { key: '', n: 0 }, sigAt: 0, sigBest: 0,
 });
 let S = fresh();
 // Parts of the game that a new player unlocks one at a time (see UNLOCKS). Saves from before this existed get all of them.
@@ -1394,7 +1423,7 @@ function sanitize(o) {
   for (const k of ['lm', 'runEarned', 'allEarned', 'tapEarned', 'taps', 'pearls', 'pearlsEarned', 'spawns', 'sparkles', 'playMs', 'bestRate',
                    'upBought', 'moonstones', 'msEarned', 'goalsDone', 'swapAt', 'chestAt', 'blooms', 'fish', 'flashes', 'meter',
                    'bestCombo', 'peakCombo', 'lurkers', 'dives', 'specFound', 'xp', 'pulsePerfect', 'flawless', 'pulses', 'stage',
-                   'eggProg', 'snacks', 'chestsOpened', 'abyssOpened', 'petFindAt', 'whales', 'stirs', 'petted']) {
+                   'eggProg', 'snacks', 'chestsOpened', 'abyssOpened', 'petFindAt', 'whales', 'stirs', 'petted', 'sigAt', 'sigBest']) {
     const v = +o[k]; f[k] = Number.isFinite(v) && v > 0 ? v : 0;
   }
   f.meter = Math.min(1, f.meter);
@@ -3004,6 +3033,7 @@ document.addEventListener('keydown', (e) => {
     if (!chestScene.hidden) closeChestScene();
     else if (!packPanel.hidden) closePackPanel();
     else if (!savePanel.hidden) savePanel.hidden = true;
+    else if (!sigPanel.hidden) closeSignals();
     else if (!petPanel.hidden) closePetPanel();
     return;
   }
@@ -3669,9 +3699,101 @@ function collectDive(slot) {
   queueModal({ eyebrow: 'Dive report', title: m.name, html: `<p>Your submersible surfaced with:</p><ul class="loot">${items.join('')}</ul>`, btn: 'Back to the deep' });
   updateDive(true);
 }
+/* ================= light-signal mini-game ================= */
+// Deep-sea animals signal with flashes. Watch the pattern, then repeat it; it grows by one each round.
+const SIG_PADS = [['Cyan', '127,233,255', 523], ['Violet', '200,166,255', 659], ['Gold', '255,210,122', 784], ['Rose', '255,138,190', 988]];
+const SIG_WAIT = 15 * 60000;
+const sig = { seq: [], pos: 0, round: 0, busy: false, on: false, timers: [] };
+const sigPanel = $('#sigPanel');
+$('.sig-card .ico').innerHTML = ICON.flash;
+SIG_PADS.forEach(([name, rgb], k) => {
+  const b = mk('button', 'sig-pad'); b.type = 'button'; b.style.setProperty('--pc', rgb);
+  b.setAttribute('aria-label', `${name} light (key ${k + 1})`); b.disabled = true;
+  b.addEventListener('click', () => sigPress(k));
+  $('#sgPads').append(b);
+});
+const sigLater = (fn, ms) => sig.timers.push(setTimeout(fn, ms));
+function sigFlash(k, ms) {
+  const pad = $('#sgPads').children[k];
+  pad.classList.add('lit'); tone(SIG_PADS[k][2], Math.min(0.4, ms / 1000), 'sine', 0.05);
+  sigLater(() => pad.classList.remove('lit'), ms);
+}
+const sigPadsOn = (on) => { for (const p of $('#sgPads').children) p.disabled = !on; };
+function sigStatus(txt, good) { const el = $('#sgStatus'); el.textContent = txt; el.className = 'sig-status' + (good ? ' good' : ''); }
+function updateSigCard() {
+  const left = Math.ceil(((S.sigAt || 0) - Date.now()) / 60000);
+  $('#sigBtn').disabled = left > 0;
+  setText($('#sigBtn'), left > 0 ? `${left} min` : 'Play');
+  setText($('#sigSub'), left > 0 ? `The animals are resting. Best: ${S.sigBest} rounds.` : `Deep-sea animals talk in flashes. Repeat the pattern.${S.sigBest ? ` Best: ${S.sigBest} rounds.` : ''}`);
+}
+function openSignals() {
+  if (Date.now() < (S.sigAt || 0)) return;
+  unlockAudio();
+  const z = zoneIndex(depth());
+  setText($('#sgSub'), `Watch the lights, then tap them in the same order. Each round adds one more flash. In the ${ZONES[z]} the pattern starts at ${2 + z} flashes.`);
+  sigStatus('');
+  $('#sgStart').hidden = false; setText($('#sgStart'), 'Start');
+  sigPadsOn(false);
+  sigPanel.hidden = false;
+  setTimeout(() => $('#sgStart').focus(), 50);
+}
+function sigBegin() {
+  const z = zoneIndex(depth());
+  sig.on = true; sig.round = 0;
+  sig.seq = Array.from({ length: 1 + z }, () => Math.floor(Math.random() * 4));
+  $('#sgStart').hidden = true;
+  sigRound();
+}
+function sigRound() {
+  sig.seq.push(Math.floor(Math.random() * 4));
+  sig.pos = 0; sig.busy = true; sigPadsOn(false);
+  sigStatus(`Round ${sig.round + 1}: watch…`);
+  const gap = Math.max(300, 640 - sig.round * 25 - zoneIndex(depth()) * 40);
+  sig.seq.forEach((k, i) => sigLater(() => sigFlash(k, gap * 0.6), 500 + i * gap));
+  sigLater(() => { sig.busy = false; sigPadsOn(true); sigStatus('Your turn'); $('#sgPads').children[0].focus({ preventScroll: true }); }, 500 + sig.seq.length * gap);
+}
+function sigPress(k) {
+  if (!sig.on || sig.busy) return;
+  sigFlash(k, 220); haptic(8);
+  if (k !== sig.seq[sig.pos]) { sigEnd(false); return; }
+  sig.pos++;
+  if (sig.pos >= sig.seq.length) {
+    sig.round++; sig.busy = true; sigPadsOn(false);
+    sigStatus(`Yes! ${sig.round} round${sig.round > 1 ? 's' : ''}`, true);
+    tone(1047, 0.2, 'triangle', 0.035, null, 0.1);
+    sigLater(sigRound, 800);
+  }
+}
+function sigEnd(closed) {
+  sig.timers.forEach(clearTimeout); sig.timers = [];
+  for (const p of $('#sgPads').children) p.classList.remove('lit');
+  if (!sig.on) return;
+  sig.on = false; sig.busy = false; sigPadsOn(false);
+  const n = sig.round;
+  if (n < 1) { sigStatus(closed ? '' : 'Wrong light. Try again!'); if (!closed) { $('#sgStart').hidden = false; setText($('#sgStart'), 'Try again'); } return; }
+  const g = Math.max(C.lpsNoBuff * 30, C.tap * 15) * n, ms = Math.max(0, n - 2);
+  const ch = n >= 10 ? 'pearl' : n >= 6 ? 'coral' : n >= 3 ? 'barnacle' : '';
+  gain(g); addMs(ms); addXp(10 * n); bumpLm();
+  if (ch) { S.chests[ch] = (S.chests[ch] || 0) + 1; renderFabs(); }
+  const best = n > S.sigBest; S.sigBest = Math.max(S.sigBest, n);
+  S.sigAt = Date.now() + SIG_WAIT; cloudDirty = true; saveLocal();
+  const prize = `+${fmt(g)} lm${ms ? `, ◆${ms}` : ''}${ch ? `, ${CHESTS[ch].name}` : ''}`;
+  sigStatus(`${closed ? '' : 'Wrong light! '}${n} round${n > 1 ? 's' : ''}${best ? ', a new best' : ''}. ${prize}`, true);
+  toast(`Light signals: ${n} round${n > 1 ? 's' : ''}`, prize, 'spark');
+  sfxAch();
+  if (!closed) { $('#sgStart').hidden = false; setText($('#sgStart'), 'Done'); }
+  updateSigCard();
+}
+function closeSignals() { sigEnd(true); sigPanel.hidden = true; }
+$('#sigBtn').addEventListener('click', openSignals);
+$('#sgStart').addEventListener('click', () => { if (sig.on) return; if ($('#sgStart').textContent === 'Done') closeSignals(); else sigBegin(); });
+$('#sgClose').addEventListener('click', closeSignals);
+document.addEventListener('keydown', (e) => { if (!sigPanel.hidden && sig.on && /^[1-4]$/.test(e.key)) { e.preventDefault(); sigPress(+e.key - 1); } });
+
 let dSig = '', dRefs = [];
 function updateDive(force) {
   ensureSubs();
+  updateSigCard();
   const sig = S.subs.map((s) => subState(s) + (s ? s.m : '')).join(',') + '|' + zoneIndex(depth()) + '|' + S.specFound;
   if (force || sig !== dSig) { dSig = sig; buildDive(); }
   for (const r of dRefs) {
@@ -4905,7 +5027,7 @@ function slowTick() {
   const before = S.buffs.length;
   S.buffs = S.buffs.filter((b) => b.until > t);
   if (S.buffs.length !== before) { recompute(); renderBuffs(); }
-  const canEvent = modal.hidden && petPanel.hidden && chestScene.hidden && document.visibilityState === 'visible';
+  const canEvent = modal.hidden && petPanel.hidden && chestScene.hidden && sigPanel.hidden && document.visibilityState === 'visible';
   const calm = canEvent && !guard;   // nothing else starts during a guardian battle
   if (depth() >= 200) {
     if (!nextWhale) scheduleWhale(true);
