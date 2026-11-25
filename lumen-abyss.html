@@ -454,6 +454,8 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .icon-btn.moon-btn svg{width:22px;height:22px}
 .icon-btn.moon-btn.lit{border-color:rgba(255,226,160,.6);box-shadow:0 0 16px rgba(255,226,160,.35)}
 .chip.moon{background:#e8eef8;color:#0b1830;box-shadow:0 0 16px rgba(232,238,248,.4)}
+.chip.mig{background:#8cffd9;color:#04261c;box-shadow:0 0 16px rgba(140,255,217,.45)}
+.chip.season{background:rgb(var(--ec));color:#06121a;box-shadow:0 0 16px rgba(var(--ec),.45)}
 #modalBtn2{margin-top:-2px}
 
 /* dive + bestiary */
@@ -1025,7 +1027,38 @@ const SKINS = [
   { id: 'gold',    name: 'Golden Medusa', h: 44,  s: 95, g: 18,  gs: 95, cost: 150 },
   { id: 'ghost',   name: 'Hadal Ghost',   h: 205, s: 16, g: 205, gs: 30, req: 'd6000', how: 'Reach 6,000 m' },
   { id: 'aurora',  name: 'Aurora',        h: 0,   s: 90, g: 0,   gs: 90, cost: 220, aurora: true },
+  { id: 'spring',  name: 'Spring Bloom',  h: 125, s: 75, g: 60,  gs: 90, how: 'Spring Bloom event, late March' },
+  { id: 'lure',    name: 'Lure Orange',   h: 30,  s: 100, g: 195, gs: 90, how: 'Anglerfish Night event, late October' },
+  { id: 'frost',   name: 'Aurora Frost',  h: 172, s: 70, g: 290, gs: 85, how: 'Aurora Tide event, December' },
 ];
+
+/* Seasonal events by calendar date. Tapping during one earns its color; light is ×1.5 while it runs. */
+const SEASONS = [
+  { id: 'spring', name: 'Spring Bloom',     from: [3, 20],  to: [4, 10], skin: 'spring', rgb: '150,255,170',
+    fact: 'In spring, longer days set off huge plankton blooms that feed the whole ocean.' },
+  { id: 'angler', name: 'Anglerfish Night', from: [10, 24], to: [11, 2], skin: 'lure',   rgb: '255,160,70',
+    fact: 'An anglerfish’s lure glows to pull prey right up to its mouth in the dark.' },
+  { id: 'aurora', name: 'Aurora Tide',      from: [12, 1],  to: [1, 6],  skin: 'frost',  rgb: '140,255,220',
+    fact: 'Polar winters are dark for months, and many animals there rely on their own light.' },
+];
+const SEASON_GOAL = 800;   // taps during the event to earn its color
+function curSeason(now = new Date()) {
+  const md = (now.getMonth() + 1) * 100 + now.getDate();
+  return SEASONS.find((s) => { const a = s.from[0] * 100 + s.from[1], b = s.to[0] * 100 + s.to[1]; return a <= b ? md >= a && md <= b : md >= a || md <= b; }) || null;
+}
+const seasonKey = (s, now = new Date()) => `${s.id}-${s.from[0] > now.getMonth() + 1 ? now.getFullYear() - 1 : now.getFullYear()}`;
+
+/* The Great Migration: every dusk, deep animals swim up to feed. Starts at about local sunset and lasts an hour.
+   Sunset times are typical clock times for mid-latitudes; the southern hemisphere is guessed from the time zone. */
+const SUNSET_H = [16.8, 17.6, 18.25, 19.9, 20.6, 21.0, 20.9, 20.25, 19.3, 18.3, 16.75, 16.5];
+const SOUTH = (() => { try { return /^(Australia|Antarctica|Pacific\/(Auckland|Chatham|Fiji)|America\/(Sao_Paulo|Argentina|Santiago|Montevideo|Asuncion|La_Paz|Lima)|Africa\/(Johannesburg|Maputo|Harare|Windhoek|Gaborone|Lusaka)|Indian\/(Mauritius|Reunion))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || ''); } catch (e) { return false; } })();
+function duskWindow(now = new Date()) {
+  const h = SUNSET_H[(now.getMonth() + (SOUTH ? 6 : 0)) % 12];
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(h), Math.round((h % 1) * 60)).getTime();
+  return { start, end: start + 3600000 };
+}
+const migOn = () => { const w = duskWindow(), t = Date.now(); return t >= w.start && t < w.end; };
+const hhmm = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const SKIN_BY = Object.fromEntries(SKINS.map((s) => [s.id, s]));
 
 const DAILY = [{ ms: 3 }, { ms: 4, warp: 10 }, { ms: 5 }, { ms: 6, warp: 30, chest: 'coral' }, { ms: 8 }, { ms: 10, warp: 60 }, { ms: 20, skin: 'gold', chest: 'abyss' }];
@@ -1349,6 +1382,7 @@ const fresh = () => ({
   pets: [], pet: -1, petHunger: 80, petHappy: 80, petTick: Date.now(), eggs: ['puff'], eggProg: 0, snacks: 2,
   chests: { barnacle: 0, coral: 0, pearl: 0, abyss: 0 }, chestsOpened: 0, abyssOpened: 0, petFindAt: 0, whales: 0, stirs: 0, petted: 0,
   savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures', unl: {}, depthMark: 0, guard: {},
+  migDay: '', season: { key: '', n: 0 },
 });
 let S = fresh();
 // Parts of the game that a new player unlocks one at a time (see UNLOCKS). Saves from before this existed get all of them.
@@ -1378,6 +1412,8 @@ function sanitize(o) {
   f.mode67 = o.mode67 === true;
   if (o.unl && typeof o.unl === 'object') { for (const id of UNLOCK_IDS) if (o.unl[id]) f.unl[id] = 1; }
   else if (+o.allEarned > 0) for (const id of UNLOCK_IDS) f.unl[id] = 1;
+  f.migDay = typeof o.migDay === 'string' ? o.migDay.slice(0, 10) : '';
+  if (o.season && typeof o.season === 'object' && typeof o.season.key === 'string') f.season = { key: o.season.key.slice(0, 20), n: Math.max(0, Math.floor(+o.season.n) || 0) };
   // Guardians: an older save counts every zone edge it is already past as won.
   if (o.guard && typeof o.guard === 'object') { for (let z = 0; z < GUARDIANS.length; z++) if (o.guard[z]) f.guard[z] = 1; }
   else for (let z = 0; z < GUARDIANS.length; z++) if (depthOf(f.allEarned) >= GUARDIANS[z].at) f.guard[z] = 1;
@@ -1471,12 +1507,12 @@ function recompute() {
     else if (u.kind === 'global') gm *= u.mult;
     else if (u.kind === 'tap') { if (u.mult) tm *= u.mult; if (u.pct) tp += u.pct; }
   }
-  const sb = specBonus(); C.sb = sb; C.moon = moonPhase();
+  const sb = specBonus(); C.sb = sb; C.moon = moonPhase(); C.mig = migOn(); C.season = curSeason();
   const perm = (1 + 0.10 * S.pearls) * (1 + 0.02 * achCount()) * (1 + 0.01 * (S.level - 1)) * (1 + sb.all / 100)
     * (1 + stageBonus() / 100) * (C.moon === 'full' ? 2 : 1)
     * (1 + petBonusPct() / 100)
     * (S.perks.ancient ? 1.5 : 1) * (S.perks.patron ? 2 : 1)
-    * (1 + 0.01 * S.depthMark);
+    * (1 + 0.01 * S.depthMark) * (C.mig ? 2 : 1) * (C.season ? 1.5 : 1);
   gm *= perm;
   let base = 0;
   CREATURES.forEach((c, i) => { C.each[i] = c.rate * cm[i] * gm; base += C.each[i] * S.owned[i]; });
@@ -1838,6 +1874,16 @@ function drawBg(t) {
   if (guard && !guard.leaving) {
     ctx.fillStyle = `rgba(${GUARDIANS[guard.z].rgb},${0.05 + 0.025 * Math.sin(t * 2.5)})`;
     ctx.fillRect(0, 0, W, H);
+  }
+  if (C.season) {   // a soft band of the event's color at the top of the water
+    const sg = ctx.createLinearGradient(0, 0, 0, H * 0.5);
+    sg.addColorStop(0, `rgba(${C.season.rgb},${0.07 + 0.03 * Math.sin(t * 0.6)})`); sg.addColorStop(1, `rgba(${C.season.rgb},0)`);
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H * 0.5);
+  }
+  if (C.mig) {      // the migration rises from below
+    const mg = ctx.createLinearGradient(0, H, 0, H * 0.5);
+    mg.addColorStop(0, `rgba(140,255,217,${0.06 + 0.02 * Math.sin(t * 1.3)})`); mg.addColorStop(1, 'rgba(140,255,217,0)');
+    ctx.fillStyle = mg; ctx.fillRect(0, H * 0.5, W, H * 0.5);
   }
   const ra = Math.max(0, 1 - d / 380) * 0.085;
   if (ra > 0.002) {
@@ -2257,6 +2303,7 @@ const fishValue = () => Math.max(C.lpsNoBuff * 12, C.tap * 6) * (S.ups.h1 ? 2 : 
 function scheduleShoal(first) {
   let base = first ? 40000 + Math.random() * 30000 : (110 + Math.random() * 90) * 1000;
   if (S.perks.magnet) base *= 0.7;
+  if (C.mig) base *= 0.5;   // the Great Migration brings shoals twice as often
   nextShoal = Date.now() + base;
 }
 function spawnShoal() {
@@ -3155,7 +3202,10 @@ function moonInfo() {
     title = moonName(a);
     html = `<p>Full Moon Spawning starts in about ${dd(daysTo(SYNODIC / 2) - 1.5)}: all light ×2.</p><p>Dark Water starts in about ${dd(daysTo(0) - 1.5)}: shoal fish ×3.</p>`;
   }
-  queueModal({ eyebrow: 'The moon tonight', title, html: html + '<p>The moon in Lumen Abyss follows the real moon.</p>', btn: 'Close' });
+  const w = duskWindow();
+  html += C.mig ? `<p><b>The Great Migration is rising now</b>, until ${hhmm(w.end)}: all light ×2 and more shoals.</p>`
+    : `<p>At dusk, about ${hhmm(w.start)} to ${hhmm(w.end)} your time, the <b>Great Migration</b> rises: all light ×2, more shoals, and a Coral Chest once a day.</p>`;
+  queueModal({ eyebrow: 'The moon tonight', title, html: html + '<p>The moon and the dusk in Lumen Abyss follow the real ones.</p>', btn: 'Close' });
 }
 moonBtn.addEventListener('click', moonInfo);
 
@@ -3773,6 +3823,11 @@ function renderBuffs() {
     const mc = mk('span', 'chip moon');
     mc._static = true; mc.textContent = C.moon === 'full' ? 'Full moon ×2' : 'New moon · fish ×3';
     elBuffs.append(mc);
+  }
+  if (C.mig) { const c = mk('span', 'chip mig'); c._until = duskWindow().end; c._label = 'Great Migration ×2'; elBuffs.append(c); }
+  if (C.season) {
+    const c = mk('span', 'chip season'); c._static = true; c.id = 'seasonChip';
+    c.style.setProperty('--ec', C.season.rgb); c.textContent = seasonChipText(); elBuffs.append(c);
   }
   for (const b of S.buffs) {
     if (b.type === 'bloom') continue;
@@ -4575,6 +4630,50 @@ function applyUnlocks() {
   if (S.tab !== 'creatures' && $('#tab-' + S.tab)._locked) setTab('creatures');
   renderBuffs(); renderFabs();
 }
+/* Great Migration (daily, at dusk) and seasonal events */
+let evMig = null, evSeason = null, tapSeen = -1;
+const ymdLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function seasonChipText() {
+  const s = C.season, sk = SKINS.find((x) => x.id === s.skin);
+  return S.skins[sk.id] ? `${s.name} ×1.5` : `${s.name} ×1.5 · ${fmtInt(Math.min(S.season.n, SEASON_GOAL))}/${SEASON_GOAL}`;
+}
+function checkEvents() {
+  const mig = !!C.mig, sz = C.season ? C.season.id : '', first = evMig === null;
+  if (mig !== evMig || sz !== evSeason) {
+    if (mig && !evMig) {
+      if (S.migDay !== ymdLocal()) {
+        S.migDay = ymdLocal();
+        S.chests.coral = (S.chests.coral || 0) + 1; renderFabs(); cloudDirty = true;
+        if (!REDUCED) retrigger(chestFab, 'pop');
+        toast('The Great Migration rises', 'Every dusk, countless animals swim up from the deep to feed: the biggest migration on Earth. All light ×2 and more shoals for an hour, plus a Coral Chest.', 'fish');
+      } else if (!first) toast('The Great Migration rises', 'All light ×2 and more shoals for an hour.', 'fish');
+    } else if (!mig && evMig) toast('The migration sinks back down', 'It rises again at dusk tomorrow.', 'fish');
+    if (sz && sz !== evSeason) {
+      const s = C.season, sk = SKINS.find((x) => x.id === s.skin);
+      toast(`${s.name} is here`, `All light ×1.5 until ${s.to[1]} ${MONTHS[s.to[0] - 1]}.${S.skins[sk.id] ? '' : ` Tap ${SEASON_GOAL} times to earn the ${sk.name} color.`} ${s.fact}`, 'pearl');
+    }
+    evMig = mig; evSeason = sz;
+    renderBuffs();
+  }
+  // Season progress: taps made while an event runs.
+  if (tapSeen < 0) tapSeen = S.taps;
+  const dt = S.taps - tapSeen; tapSeen = S.taps;
+  if (C.season && dt > 0 && dt < 1000) {
+    const key = seasonKey(C.season), sk = SKINS.find((x) => x.id === C.season.skin);
+    if (S.season.key !== key) S.season = { key, n: 0 };
+    if (!S.skins[sk.id]) {
+      S.season.n += dt;
+      if (S.season.n >= SEASON_GOAL) {
+        S.skins[sk.id] = 1; cloudDirty = true; sfxAch();
+        toast(`New color: ${sk.name}`, `Your ${C.season.name} reward. Wear it from the Shop.`, 'pearl');
+        if (S.tab === 'shop') buildShop();
+      }
+      const chip = $('#seasonChip');
+      if (chip) setText(chip, seasonChipText());
+    }
+  }
+}
 function checkDepthMarks() {
   const d = depth();
   let got = false;
@@ -4865,6 +4964,7 @@ function slowTick() {
   }
   checkUnlocks(true);
   checkDepthMarks();
+  checkEvents();
   updateNext();
   const dvb = $('#dvBadge');
   dvb.hidden = !unl('dive') || (!dDone && !dIdle);
