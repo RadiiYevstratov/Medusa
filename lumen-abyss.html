@@ -530,6 +530,18 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .sig-status{margin:0;text-align:center;font:600 15px/1.4 var(--f-body);min-height:1.4em}
 .sig-status.good{color:var(--spark)}
 @media (prefers-reduced-motion:reduce){.sig-pad{transition:none}.sig-pad.lit{transform:none}}
+.looks{display:flex;flex-direction:column;gap:12px}
+.lg-name{font:600 12.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 2px 6px}
+.look-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.look-opt{appearance:none;border:1px solid var(--line);border-radius:12px;background:rgba(127,233,255,.03);color:var(--ink);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-width:0}
+.look-opt .nm{font-weight:600;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.look-opt .st{font:500 12px var(--f-mono);color:var(--muted);flex:none}
+.look-opt.eq{border-color:var(--glow);background:rgba(127,233,255,.1)}
+.look-opt.eq .st{color:var(--glow)}
+.look-opt.buy .st{color:var(--violet)}
+.look-opt.armed{border-color:var(--violet);background:rgba(200,166,255,.08)}
+.look-opt.nope{animation:nope .3s ease}
+.share-img{display:block;width:100%;max-width:360px;margin:0 auto;border-radius:18px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45);background:#02070f;aspect-ratio:4/5}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn-row .btn{flex:1 1 auto}
 .sv-code{width:100%;min-height:120px;resize:vertical;border:1px solid rgba(127,233,255,.3);background:rgba(2,10,20,.6);color:var(--ink);border-radius:12px;padding:10px 12px;font:500 12px/1.45 var(--f-mono);word-break:break-all}
@@ -763,6 +775,9 @@ a.btn{display:block;text-align:center;text-decoration:none}
           <div id="perkList"></div>
           <h3 class="sec">Jellyfish colors</h3>
           <div class="skins" id="skinGrid"></div>
+          <h3 class="sec">Jellyfish style</h3>
+          <p class="lede">Change the shape of the bell, the tentacles and the light around your jellyfish. Every style works with every color.</p>
+          <div class="looks" id="lookList"></div>
           <h3 class="sec">Support Lumen Abyss</h3>
           <p class="lede">Lumen Abyss is free and has no ads. These packs help keep it growing. Moonstones can always be earned by playing too.</p>
           <div class="packs" id="packList"></div>
@@ -813,6 +828,12 @@ a.btn{display:block;text-align:center;text-decoration:none}
               <div class="sub you" id="creditsYou" hidden>★ And thank you to you, Abyss Patron. Your light shines twice as bright.</div>
             </div>
           </div>
+          <div class="card share">
+            <div class="card-head">
+              <div class="ch-txt"><div class="name">Share your jellyfish</div><div class="sub">Make a glowing picture with your depth, level and pet to send to friends.</div></div>
+              <button class="btn sm" id="shareBtn" type="button">Make picture</button>
+            </div>
+          </div>
           <div class="card backup">
             <div class="ch-txt">
               <div class="name">Back up your save</div>
@@ -833,6 +854,19 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <div class="overlay" id="petPanel" hidden role="dialog" aria-modal="true" aria-label="Your pet">
     <button class="ov-close" id="ppClose" type="button" aria-label="Close the pet panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="pp" id="ppBody"></div>
+  </div>
+
+  <div class="overlay" id="sharePanel" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <button class="ov-close" id="shClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="pp">
+      <div><div class="pp-name" id="shTitle">Your jellyfish</div><div class="pp-sub">Press and hold the picture to save it, or use the buttons.</div></div>
+      <img class="share-img" id="shImg" alt="">
+      <div class="btn-row">
+        <button class="btn" id="shSend" type="button">Share</button>
+        <a class="btn ghost" id="shSave" download="lumen-abyss.png">Save picture</a>
+      </div>
+      <p class="pk-msg" id="shMsg" role="status" aria-live="polite"></p>
+    </div>
   </div>
 
   <div class="overlay" id="sigPanel" hidden role="dialog" aria-modal="true" aria-labelledby="sgTitle">
@@ -947,6 +981,13 @@ function niceNum(n) {
 }
 const lerp = (a, b, t) => a + (b - a) * t;
 const hsl = (h, s, l, a) => `hsla(${h},${s}%,${l}%,${a})`;
+// HSL to an "r,g,b" string for glowSprite. Hue is rounded to 10° so the sprite cache stays small.
+function hslRgb(h, s, l) {
+  h = ((Math.round(h / 10) * 10) % 360 + 360) % 360; s /= 100; l /= 100;
+  const a = s * Math.min(l, 1 - l), k = (n) => (n + h / 30) % 12;
+  const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+  return `${f(0)},${f(8)},${f(4)}`;
+}
 
 /* ================= icons ================= */
 const svg = (inner) => `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
@@ -1423,6 +1464,7 @@ const fresh = () => ({
   chests: { barnacle: 0, coral: 0, pearl: 0, abyss: 0 }, chestsOpened: 0, abyssOpened: 0, petFindAt: 0, whales: 0, stirs: 0, petted: 0,
   savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures', unl: {}, depthMark: 0, guard: {},
   migDay: '', season: { key: '', n: 0 }, sigAt: 0, sigBest: 0, sets: {},
+  look: { bell: 'dome', tent: 'fine', trail: 'none' }, owns: {},
 });
 let S = fresh();
 // Parts of the game that a new player unlocks one at a time (see UNLOCKS). Saves from before this existed get all of them.
@@ -1454,6 +1496,11 @@ function sanitize(o) {
   else if (+o.allEarned > 0) for (const id of UNLOCK_IDS) f.unl[id] = 1;
   f.migDay = typeof o.migDay === 'string' ? o.migDay.slice(0, 10) : '';
   if (o.sets && typeof o.sets === 'object') for (let z = 0; z < 5; z++) if (o.sets[z]) f.sets[z] = 1;
+  for (const part of ['bell', 'tent', 'trail']) {
+    for (const x of LOOKS[part]) if (o.owns && o.owns[part + ':' + x.id]) f.owns[part + ':' + x.id] = 1;
+    const want = o.look && o.look[part];
+    if (LOOKS[part].some((x) => x.id === want && (!x.cost || f.owns[part + ':' + x.id]))) f.look[part] = want;
+  }
   if (o.season && typeof o.season === 'object' && typeof o.season.key === 'string') f.season = { key: o.season.key.slice(0, 20), n: Math.max(0, Math.floor(+o.season.n) || 0) };
   // Guardians: an older save counts every zone edge it is already past as won.
   if (o.guard && typeof o.guard === 'object') { for (let z = 0; z < GUARDIANS.length; z++) if (o.guard[z]) f.guard[z] = 1; }
@@ -1949,16 +1996,62 @@ function drawBg(t) {
   ctx.restore();
 }
 
+/* Jellyfish style: bell shape, tentacles and a light trail, bought in the Shop with Moonstones. */
+const LOOKS = {
+  bell: [
+    { id: 'dome',   name: 'Dome',        cost: 0,  w: 1,    h: 1,    peak: 1.32, scal: 0.15, n: 14 },
+    { id: 'helmet', name: 'Helmet Bell', cost: 60, w: 0.84, h: 1.32, peak: 1.6,  scal: 0.12, n: 12 },
+    { id: 'saucer', name: 'Saucer',      cost: 60, w: 1.16, h: 0.68, peak: 1.18, scal: 0.1,  n: 16 },
+    { id: 'crown',  name: 'Atolla Crown', cost: 90, w: 1,   h: 0.92, peak: 1.3,  scal: 0.42, n: 10 },
+  ],
+  tent: [
+    { id: 'fine',   name: 'Fine',      cost: 0,  amp: 0.22, freq: 4.2, len: 1,    wid: 1.3 },
+    { id: 'curly',  name: 'Curly',     cost: 40, amp: 0.34, freq: 9,   len: 0.9,  wid: 1.5 },
+    { id: 'ribbon', name: 'Ribbons',   cost: 50, amp: 0.3,  freq: 2.6, len: 1.1,  wid: 4 },
+    { id: 'frills', name: 'Short Frills', cost: 40, amp: 0.16, freq: 6, len: 0.55, wid: 2.2 },
+  ],
+  trail: [
+    { id: 'none',  name: 'None',      cost: 0 },
+    { id: 'dust',  name: 'Stardust',  cost: 80 },
+    { id: 'rings', name: 'Glow Rings', cost: 80 },
+    { id: 'aura',  name: 'Aura',      cost: 120 },
+  ],
+};
+const lookOf = (part) => LOOKS[part].find((x) => x.id === S.look[part]) || LOOKS[part][0];
 function bellPath(x0, y0, w, h, t) {
+  const b = lookOf('bell');
   ctx.beginPath();
   ctx.moveTo(x0 - w, y0);
-  ctx.bezierCurveTo(x0 - w * 1.02, y0 - h * 1.32, x0 + w * 1.02, y0 - h * 1.32, x0 + w, y0);
-  const N = 14, step = (2 * w) / N;
+  ctx.bezierCurveTo(x0 - w * 1.02, y0 - h * b.peak, x0 + w * 1.02, y0 - h * b.peak, x0 + w, y0);
+  const N = b.n, step = (2 * w) / N;
   for (let k = 0; k < N; k++) {
     const xa = x0 + w - k * step, xb = xa - step;
-    ctx.quadraticCurveTo((xa + xb) / 2, y0 + h * 0.15 + Math.sin(t * 3 + k) * 1.4, xb, y0);
+    ctx.quadraticCurveTo((xa + xb) / 2, y0 + h * b.scal + Math.sin(t * 3 + k) * 1.4, xb, y0);
   }
   ctx.closePath();
+}
+function drawTrail2(x0, y0, w, h, R, t, gh, gs, glow) {
+  const tr = S.look.trail;
+  if (tr === 'dust') {
+    // Sparks drift down from the bell like falling glitter.
+    for (let k = 0; k < 14; k++) {
+      const ph = (t * 0.35 + k / 14) % 1, sx = x0 + Math.sin(k * 2.39) * w * 0.9 + Math.sin(t + k) * 6;
+      const sy = y0 + ph * R * 2.4, a = (1 - ph) * (0.5 + glow * 0.4), r = 2 + (k % 3);
+      ctx.globalAlpha = a; ctx.drawImage(glowSprite(hslRgb(gh, gs, 80)), sx - r * 5, sy - r * 5, r * 10, r * 10);
+    }
+    ctx.globalAlpha = 1;
+  } else if (tr === 'rings') {
+    for (let k = 0; k < 2; k++) {
+      const ph = (t * 0.45 + k * 0.5) % 1;
+      ctx.strokeStyle = hsl(gh, gs, 82, (1 - ph) * (0.35 + glow * 0.25)); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x0, y0 - h * 0.4, w * (1.05 + ph * 1.1), h * (0.9 + ph * 0.9), 0, 0, 6.283); ctx.stroke();
+    }
+  } else if (tr === 'aura') {
+    const a = 0.16 + 0.1 * Math.sin(t * 1.4) + glow * 0.1;
+    const ag = ctx.createRadialGradient(x0, y0 - h * 0.2, R * 0.4, x0, y0 - h * 0.2, R * 2.2);
+    ag.addColorStop(0, hsl(gh, gs, 70, a)); ag.addColorStop(0.6, hsl(gh + 30, gs, 60, a * 0.35)); ag.addColorStop(1, hsl(gh + 30, gs, 60, 0));
+    ctx.fillStyle = ag; ctx.fillRect(x0 - R * 2.3, y0 - R * 2.5, R * 4.6, R * 4.8);
+  }
 }
 function skinColors(t) {
   if (S.mode67) {
@@ -1981,8 +2074,9 @@ function drawJelly(t) {
   const glow = Math.min(1, jelly.glow + ambient);
   const blooming = buffOn('bloom');
   const pulse = 0.5 + 0.5 * Math.sin(t * (blooming ? 6 : 2.1));
-  const w = R * (1 - 0.07 * pulse - 0.17 * sq);
-  const h = R * 0.8 * (1 + 0.06 * pulse + 0.12 * sq);
+  const bl = lookOf('bell'), tl = lookOf('tent');
+  const w = R * bl.w * (1 - 0.07 * pulse - 0.17 * sq);
+  const h = R * 0.8 * bl.h * (1 + 0.06 * pulse + 0.12 * sq);
   const x0 = jelly.cx + Math.sin(t * 0.37) * R * 0.12;
   const y0 = jelly.cy + Math.sin(t * 2.1 - 0.9) * R * 0.06 - sq * R * 0.08;
 
@@ -2004,13 +2098,15 @@ function drawJelly(t) {
     ctx.fillStyle = bg2; ctx.fillRect(x0 - R * 3, y0 - R * 3.3, R * 6, R * 6.3);
   }
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = hsl(hu, sa, 80, 0.2 + glow * 0.22); ctx.lineWidth = 1.3;
+  drawTrail2(x0, y0, w, h, R, t, gh, gs, glow);
+  ctx.strokeStyle = hsl(hu, sa, 80, (tl.wid > 3 ? 0.12 : 0.2) + glow * 0.22); ctx.lineWidth = tl.wid;
+  const segs = tl.freq > 6 ? 22 : 14;
   for (const tn of jelly.tent) {
-    const sx = x0 + tn.u * w * 0.93, sy = y0 + 2, L = R * tn.len * (1 - 0.1 * pulse);
+    const sx = x0 + tn.u * w * 0.93, sy = y0 + 2, L = R * tn.len * tl.len * (1 - 0.1 * pulse);
     ctx.beginPath(); ctx.moveTo(sx, sy);
-    for (let j = 1; j <= 14; j++) {
-      const f = j / 14;
-      ctx.lineTo(sx + tn.u * f * R * 0.28 + Math.sin(t * 1.7 - f * 4.2 + tn.ph) * f * R * 0.22, sy + f * L);
+    for (let j = 1; j <= segs; j++) {
+      const f = j / segs;
+      ctx.lineTo(sx + tn.u * f * R * 0.28 + Math.sin(t * 1.7 - f * tl.freq + tn.ph) * f * R * tl.amp, sy + f * L);
     }
     ctx.stroke();
   }
@@ -3046,6 +3142,7 @@ document.addEventListener('keydown', (e) => {
     else if (!packPanel.hidden) closePackPanel();
     else if (!savePanel.hidden) savePanel.hidden = true;
     else if (!sigPanel.hidden) closeSignals();
+    else if (!$('#sharePanel').hidden) $('#sharePanel').hidden = true;
     else if (!petPanel.hidden) closePetPanel();
     return;
   }
@@ -4422,6 +4519,18 @@ function buildShop() {
     grid.append(el);
     skinRefs.push({ sk, el, st: el.querySelector('.st') });
   }
+  const lk = $('#lookList'); lk.textContent = ''; lookRefs = [];
+  for (const part of ['bell', 'tent', 'trail']) {
+    const sec = mk('div', 'look-group'), row = mk('div', 'look-row');
+    sec.append(mk('div', 'lg-name', { bell: 'Bell shape', tent: 'Tentacles', trail: 'Light trail' }[part]));
+    for (const x of LOOKS[part]) {
+      const b = mk('button', 'look-opt', '<span class="nm"></span><span class="st"></span>');
+      b.type = 'button'; b.querySelector('.nm').textContent = x.name;
+      b.addEventListener('click', () => lookClick(part, x, b));
+      row.append(b); lookRefs.push({ part, x, el: b, st: b.querySelector('.st') });
+    }
+    sec.append(row); lk.append(sec);
+  }
   const pk = $('#packList'); pk.textContent = '';
   for (const p of PACKS) {
     const owned = p.once && S.perks[p.id];
@@ -4463,6 +4572,22 @@ function updateShop() {
     else st = sk.how || 'Locked';
     setText(r.st, st);
   }
+  for (const r of lookRefs) {
+    const key = r.part + ':' + r.x.id, owned = !r.x.cost || !!S.owns[key], worn = S.look[r.part] === r.x.id, armed = isArmed('look' + key);
+    r.el.classList.toggle('eq', worn); r.el.classList.toggle('buy', !owned); r.el.classList.toggle('armed', armed);
+    setText(r.st, worn ? 'Wearing' : owned ? 'Wear' : armed ? 'Tap again' : `◆ ${r.x.cost}`);
+  }
+}
+let lookRefs = [];
+function lookClick(part, x, el) {
+  unlockAudio();
+  const key = part + ':' + x.id;
+  if (!x.cost || S.owns[key]) { S.look[part] = x.id; sfxBuy(); cloudDirty = true; updateShop(); return; }
+  if (S.moonstones < x.cost) { retrigger(el, 'nope'); sfxNope(); toast('Not enough Moonstones', `You need ◆${x.cost - Math.floor(S.moonstones)} more.`); return; }
+  if (!confirmArm('look' + key)) { updateShop(); return; }
+  S.moonstones -= x.cost; S.owns[key] = 1; S.look[part] = x.id;
+  toast(`${x.name} unlocked`, 'Your jellyfish wears its new style', 'pearl');
+  sfxAch(); haptic(20); cloudDirty = true; saveLocal(); updateShop();
 }
 
 /* ================= supporter pack panel ================= */
@@ -4643,6 +4768,66 @@ function buildLog() {
   setText($('#saveNote'), (cloud ? 'Progress saves on this device and syncs to your Claude account, so you can pick it up on your phone or computer.' : 'Progress saves in this browser on this device.')
     + (lowPower ? ' Battery saver graphics are on, because this device is a little slow.' : ''));
 }
+/* ================= share card ================= */
+// Draws a 1080×1350 picture: the live jellyfish cut from the scene, plus depth, zone, level and pet.
+let shareBlob = null, shareUrl = '';
+function makeShareCard() {
+  const CW = 1080, CH = 1350, c = document.createElement('canvas');
+  c.width = CW; c.height = CH;
+  const g = c.getContext('2d'), d = depth(), z = zoneIndex(d), st = STAGES[stageIdx(S.level)];
+  const bg = g.createLinearGradient(0, 0, 0, CH);
+  bg.addColorStop(0, ['#1a5a86', '#0e3557', '#071c33', '#040f1f', '#02070f'][z]); bg.addColorStop(1, '#010409');
+  g.fillStyle = bg; g.fillRect(0, 0, CW, CH);
+  // The jellyfish itself, copied from the live scene.
+  const R = jelly.R, sw = R * 4.6, sh = R * 4.4, sx = jelly.cx - sw / 2, sy = jelly.cy - R * 1.75;
+  const dw = 940, dh = dw * sh / sw;
+  g.drawImage(cv, sx * DPR, sy * DPR, sw * DPR, sh * DPR, (CW - dw) / 2, 150, dw, dh);
+  // Fade the copied scene into the card so its edges don't show.
+  const fade = g.createLinearGradient(0, 150 + dh * 0.55, 0, 150 + dh);
+  fade.addColorStop(0, 'rgba(1,4,9,0)'); fade.addColorStop(1, 'rgba(1,4,9,1)');
+  g.fillStyle = fade; g.fillRect(0, 150 + dh * 0.55, CW, dh * 0.45 + 2);
+  g.fillStyle = 'rgba(1,4,9,0.9)'; g.fillRect(0, 150 + dh, CW, CH);
+  const sideFade = (x0, x1) => { const s = g.createLinearGradient(x0, 0, x1, 0); s.addColorStop(0, 'rgba(1,4,9,0.95)'); s.addColorStop(1, 'rgba(1,4,9,0)'); g.fillStyle = s; g.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), CH); };
+  sideFade(0, 120); sideFade(CW, CW - 120);
+  g.textAlign = 'center';
+  g.fillStyle = 'rgba(127,233,255,0.9)'; g.font = '600 34px "IBM Plex Mono", monospace';
+  g.fillText('L U M E N   A B Y S S', CW / 2, 92);
+  g.fillStyle = '#eafcff'; g.font = '800 118px "Unbounded", "Trebuchet MS", sans-serif';
+  g.fillText(`${fmtInt(d)} m`, CW / 2, CH - 330);
+  g.fillStyle = 'rgba(127,233,255,0.95)'; g.font = '600 40px "IBM Plex Mono", monospace';
+  g.fillText(d >= DSTOPS[5] - 1 ? 'CHALLENGER DEEP' : ZONES[z].toUpperCase(), CW / 2, CH - 262);
+  const pet = activePet();
+  const lines = [`Glow Level ${S.level} · ${st.name}`, pet ? `with ${pet.name}, my pet` : `${specCount()} of ${SPECIES.length} deep-sea animals found`];
+  g.fillStyle = 'rgba(234,252,255,0.85)'; g.font = '500 42px "Figtree", system-ui, sans-serif';
+  lines.forEach((l, i) => g.fillText(l, CW / 2, CH - 182 + i * 58));
+  g.fillStyle = 'rgba(200,166,255,0.8)'; g.font = '500 30px "Figtree", system-ui, sans-serif';
+  g.fillText('Tap. Glow. Sink to the bottom of the ocean.', CW / 2, CH - 46);
+  return c;
+}
+async function openShare() {
+  unlockAudio();
+  const c = makeShareCard(), msg = $('#shMsg');
+  msg.textContent = ''; msg.className = 'pk-msg';
+  if (shareUrl) URL.revokeObjectURL(shareUrl);
+  shareBlob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  shareUrl = shareBlob ? URL.createObjectURL(shareBlob) : c.toDataURL('image/png');
+  $('#shImg').src = shareUrl; $('#shImg').alt = `Lumen Abyss: ${fmtInt(depth())} m deep, Glow Level ${S.level}`;
+  $('#shSave').href = shareUrl;
+  const file = shareBlob && new File([shareBlob], 'lumen-abyss.png', { type: 'image/png' });
+  $('#shSend').hidden = !(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  $('#sharePanel').hidden = false;
+}
+$('#shareBtn').addEventListener('click', openShare);
+$('#shClose').addEventListener('click', () => { $('#sharePanel').hidden = true; });
+$('#shSend').addEventListener('click', async () => {
+  try {
+    await navigator.share({ files: [new File([shareBlob], 'lumen-abyss.png', { type: 'image/png' })], title: 'Lumen Abyss', text: `My jellyfish is ${fmtInt(depth())} m deep in Lumen Abyss.` });
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    const msg = $('#shMsg'); msg.className = 'pk-msg'; msg.textContent = 'Sharing isn’t available here. Save the picture instead, or press and hold it.';
+  }
+});
+
 /* ================= save backup codes ================= */
 // A save code is the whole save, gzipped when the browser can, in URL-safe base64. LUMEN1 = gzip, LUMEN0 = plain.
 const bytesToB64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
