@@ -57,8 +57,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hud-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hud-right{display:flex;gap:8px;align-items:center;flex:none}
 .zone{
-  font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--muted);display:flex;gap:8px;align-items:center;min-width:0;
+  font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);display:flex;gap:6px;align-items:center;min-width:0;
 }
 .zone span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zone b{color:var(--glow);font-weight:500;letter-spacing:.06em;white-space:nowrap}
@@ -561,7 +561,11 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .news{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .news li{padding-left:14px;position:relative}
 .news li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow)}
-.help-btn{font:700 17px/1 var(--f-display);color:var(--glow)}
+.guide-row{display:flex;gap:8px;align-items:stretch;margin:10px max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+.guide-row .nextbar{flex:1;min-width:0;margin:0}
+.help-btn{appearance:none;flex:none;width:40px;border-radius:12px;border:1px solid rgba(127,233,255,.22);background:rgba(127,233,255,.05);font:700 18px/1 var(--f-display);color:var(--glow)}
+.help-btn:active{background:rgba(127,233,255,.1)}
+.help-btn:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
 .guide{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
 .guide li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
 .guide .gi{width:28px;height:28px;color:var(--glow)}
@@ -611,7 +615,8 @@ a.btn{display:block;text-align:center;text-decoration:none}
   .bloom{margin-top:6px}
   .buffs{min-height:0;margin-top:5px}
   .sheet{height:clamp(200px,44%,320px)}
-  .nextbar{margin-top:6px;min-height:31px;padding-block:5px}
+  .guide-row{margin-top:6px}
+  .nextbar{min-height:31px;padding-block:5px}
 }
 @media (max-width:360px){
   .nextbar .nx-lab{display:none}
@@ -641,7 +646,6 @@ a.btn{display:block;text-align:center;text-decoration:none}
         <div class="hud-right">
           <button class="icon-btn moon-btn" id="moonBtn" type="button" aria-label="Moon phase"></button>
           <button class="ms-chip" id="msChip" type="button" aria-label="Moonstones, open the shop"><span class="gem">◆</span><span id="msVal">0</span></button>
-          <button class="icon-btn help-btn" id="helpBtn" type="button" aria-label="What everything is for">?</button>
           <button class="icon-btn" id="soundBtn" type="button" aria-label="Mute sound"></button>
         </div>
       </div>
@@ -661,7 +665,10 @@ a.btn{display:block;text-align:center;text-decoration:none}
   </div>
 
   <section class="sheet" aria-label="Shop">
-    <button class="nextbar" id="nextBar" type="button"><span class="nx-lab">Next</span><span class="nx-txt" id="nxTxt"></span><span class="nx-num" id="nxNum"></span><span class="nx-bar" aria-hidden="true"><i id="nxFill"></i></span></button>
+    <div class="guide-row">
+      <button class="nextbar" id="nextBar" type="button"><span class="nx-lab">Next</span><span class="nx-txt" id="nxTxt"></span><span class="nx-num" id="nxNum"></span><span class="nx-bar" aria-hidden="true"><i id="nxFill"></i></span></button>
+      <button class="help-btn" id="helpBtn" type="button" aria-label="Guide: what everything is for">?</button>
+    </div>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" type="button" data-tab="creatures" id="tab-creatures" aria-controls="panel-creatures" aria-selected="true"><span class="ti" data-i="jelly"></span>Creatures</button>
       <button class="tab" role="tab" type="button" data-tab="upgrades" id="tab-upgrades" aria-controls="panel-upgrades" aria-selected="false"><span class="ti" data-i="up"></span>Upgrades<span class="badge" id="upBadge" hidden></span></button>
@@ -1165,6 +1172,16 @@ const DEPTH_MARKS = [
   { m: 9000,  f: 'The pressure here is over 900 times the pressure at the surface.' },
   { m: 10000, f: 'The first people to dive this deep went down in 1960, in the bathyscaphe Trieste.' },
 ];
+const GUARDIANS = [
+  { at: 200,  zone: 1, name: 'Humboldt Squid',  type: 'squid',  hp: 60,  rgb: '255,90,90',   c: ['#b8323d', '#4a0c14'], chest: 'coral', ms: 10,
+    fact: 'Humboldt squid hunt in packs and flash red and white as they move.' },
+  { at: 1000, zone: 2, name: 'Colossal Squid',  type: 'squid',  hp: 100, rgb: '150,200,255', c: ['#d4aea6', '#5b3434'], chest: 'pearl', ms: 15, big: true,
+    fact: 'Colossal squid have the largest eyes of any known animal, about the size of a dinner plate.' },
+  { at: 4000, zone: 3, name: 'Anglerfish Queen', type: 'angler', hp: 130, rgb: '170,220,255', c: ['#3a2a22', '#0c0806'], chest: 'pearl', ms: 20,
+    fact: 'Female deep-sea anglerfish can be many times bigger than the males.' },
+  { at: 6000, zone: 4, name: 'Trench Leviathan', type: 'serpent', hp: 160, rgb: '120,255,230', c: ['#1d3a44', '#061318'], chest: 'abyss', ms: 30,
+    fact: 'Ocean trenches form where one plate of Earth’s crust slides under another.' },
+];
 const markChest = (m) => m >= 10000 ? 'abyss' : m >= 4000 || m === 2000 || m === 3000 ? 'pearl' : m >= 1000 ? 'coral' : 'barnacle';
 
 /* Life stages of the player's jellyfish, unlocked by Glow Level. Ephyra and medusa are the real stages. */
@@ -1331,7 +1348,7 @@ const fresh = () => ({
   companion: '', music: true, pulsePerfect: 0, flawless: 0, pulses: 0, stage: 0, mode67: false, redeemed: [],
   pets: [], pet: -1, petHunger: 80, petHappy: 80, petTick: Date.now(), eggs: ['puff'], eggProg: 0, snacks: 2,
   chests: { barnacle: 0, coral: 0, pearl: 0, abyss: 0 }, chestsOpened: 0, abyssOpened: 0, petFindAt: 0, whales: 0, stirs: 0, petted: 0,
-  savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures', unl: {}, depthMark: 0,
+  savedAt: Date.now(), muted: false, buyAmt: '1', tab: 'creatures', unl: {}, depthMark: 0, guard: {},
 });
 let S = fresh();
 // Parts of the game that a new player unlocks one at a time (see UNLOCKS). Saves from before this existed get all of them.
@@ -1361,6 +1378,9 @@ function sanitize(o) {
   f.mode67 = o.mode67 === true;
   if (o.unl && typeof o.unl === 'object') { for (const id of UNLOCK_IDS) if (o.unl[id]) f.unl[id] = 1; }
   else if (+o.allEarned > 0) for (const id of UNLOCK_IDS) f.unl[id] = 1;
+  // Guardians: an older save counts every zone edge it is already past as won.
+  if (o.guard && typeof o.guard === 'object') { for (let z = 0; z < GUARDIANS.length; z++) if (o.guard[z]) f.guard[z] = 1; }
+  else for (let z = 0; z < GUARDIANS.length; z++) if (depthOf(f.allEarned) >= GUARDIANS[z].at) f.guard[z] = 1;
   // Depth records already passed in an older save count (for the light bonus), without a flood of chests.
   const dm = Math.floor(+o.depthMark);
   f.depthMark = Number.isFinite(dm) && dm >= 0 && 'depthMark' in o ? Math.min(dm, DEPTH_MARKS.length)
@@ -1488,7 +1508,15 @@ function depthOf(e) {
   while (i < 4 && L >= DLOG[i + 1]) i++;
   return DSTOPS[i] + (DSTOPS[i + 1] - DSTOPS[i]) * ((L - DLOG[i]) / (DLOG[i + 1] - DLOG[i]));
 }
-const depth = () => depthOf(S.allEarned);
+// Zone guardians block the way: depth stops at a zone's edge until its guardian is beaten.
+// Light keeps building meanwhile, so after the win the depth catches up at once.
+const trueDepth = () => depthOf(S.allEarned);
+const depth = () => {
+  const d = depthOf(S.allEarned);
+  for (let z = 0; z < GUARDIANS.length; z++) if (!S.guard[z] && d >= GUARDIANS[z].at) return GUARDIANS[z].at - 0.5;
+  return d;
+};
+const pendingGuard = () => { const d = trueDepth(); for (let z = 0; z < GUARDIANS.length; z++) if (!S.guard[z] && d >= GUARDIANS[z].at) return z; return -1; };
 function depthPos(d) {
   for (let i = 0; i < 5; i++) if (d <= DSTOPS[i + 1]) return i + (d - DSTOPS[i]) / (DSTOPS[i + 1] - DSTOPS[i]);
   return 5;
@@ -1761,6 +1789,7 @@ function update(dt) {
   const cr = compRate();
   if (cr > 0) { compAcc += dt * cr; while (compAcc >= 1) { compAcc -= 1; compTap(); } } else compAcc = 0;
   compBeam = Math.max(0, compBeam - dt);
+  updateGuard(dt);
   if (lurker) {
     const L = lurker;
     L.age += dt; L.hit = Math.max(0, L.hit - dt);
@@ -1804,6 +1833,10 @@ function drawBg(t) {
   }
   if (lurker && !lurker.leaving) {
     ctx.fillStyle = `rgba(150,0,30,${0.07 + 0.03 * Math.sin(t * 3)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  if (guard && !guard.leaving) {
+    ctx.fillStyle = `rgba(${GUARDIANS[guard.z].rgb},${0.05 + 0.025 * Math.sin(t * 2.5)})`;
     ctx.fillRect(0, 0, W, H);
   }
   const ra = Math.max(0, 1 - d / 380) * 0.085;
@@ -2095,6 +2128,7 @@ function draw(t) {
   drawPet(t);
   drawShoal(t);
   drawLurker(t);
+  drawGuardian(t);
   drawTrail();
   drawFx();
   drawCombo();
@@ -2104,6 +2138,7 @@ function draw(t) {
 function handleTap(x, y) {
   judgePulse();
   if (sparkle && Math.hypot(x - sparkle.x, y - sparkle.y) < 48) { catchSparkle(); return; }
+  if (guard && guardHit(x, y)) return;
   if (lurker && !lurker.leaving && Math.hypot(x - lurker.x, y - lurker.y) < lurker.size * 1.45) { hitLurker(x, y); return; }
   if (activePet()) { const pp = petPos(simT); if (Math.hypot(x - pp.x, y - pp.y) < 28) { petPet(); return; } }
   if (S.eggs.length && unl('pet')) {
@@ -3326,6 +3361,168 @@ function defeatLurker() {
   if (lr < 0.15) addChest('coral', 'Dragonfish loot'); else if (lr < 0.6) addChest('barnacle', 'Dragonfish loot');
 }
 
+/* ================= zone guardians ================= */
+let guard = null, nextGuard = 0;
+const GUARD_TIME = 30;
+function spawnGuard(z) {
+  if (!W) return;
+  const gd = GUARDIANS[z], side = Math.random() < 0.5 ? -1 : 1;
+  const size = Math.max(34, Math.min(jelly.R * 0.72, W * 0.15, H * 0.12));
+  const tx = gd.type === 'serpent' ? (side < 0 ? W * 0.36 : W * 0.64) : (side < 0 ? Math.max(size * 1.3, jelly.cx - jelly.R * 1.55) : Math.min(W - size * 1.3, jelly.cx + jelly.R * 1.55));
+  guard = { z, side, size, x: side < 0 ? -size * 4 : W + size * 4, y: jelly.cy - jelly.R * 0.15, tx, hp: gd.hp, max: gd.hp, age: 0, hit: 0, leaving: false, won: false };
+  toast(`The ${gd.name} blocks the way!`, `Tap it as fast as you can. Beat it within ${GUARD_TIME} seconds to enter the ${ZONES[gd.zone]}.`, 'danger');
+  tone(90, 0.9, 'sawtooth', 0.035, 55); tone(70, 1.2, 'sine', 0.05, 45, 0.15); haptic(50); shake(10);
+}
+function guardHit(x, y) {
+  const G = guard;
+  if (!G || G.leaving) return false;
+  const s = G.size, gd = GUARDIANS[G.z];
+  let hit;
+  if (gd.type === 'serpent') hit = Math.abs(y - G.y) < s * 1.1 && Math.abs(x - G.x) < s * 2.6;
+  else if (gd.type === 'squid') hit = Math.hypot(x - G.x, (y - (G.y - s * 0.35)) * 0.7) < s * 1.2;
+  else hit = Math.hypot(x - G.x, y - G.y) < s * 1.35;
+  if (!hit) return false;
+  bumpCombo();
+  const isFlash = Math.random() < flashChance();
+  const dmg = (isFlash ? 3 : 1) * (buffOn('bloom') ? 2 : 1);
+  G.hp -= dmg; G.hit = 0.12;
+  S.taps += 1; tapsSinceCloud++; lastTapAt = performance.now(); addXp(1);
+  spawnBurst(x, y, isFlash ? 14 : 6, gd.rgb, 150);
+  spawnFloat(x, y - 16, isFlash ? `FLASH −${dmg}` : `−${dmg}`, '255,220,200', isFlash ? 18 : 14);
+  tone(110 + Math.random() * 30, 0.08, 'triangle', 0.05, 70); haptic(10);
+  if (G.hp <= 0) winGuard();
+  return true;
+}
+function winGuard() {
+  const G = guard, gd = GUARDIANS[G.z];
+  G.leaving = true; G.won = true; G.hp = 0;
+  S.guard[G.z] = 1;
+  const g = Math.max(C.lpsNoBuff * 300, C.tap * 120);
+  gain(g); addMs(gd.ms); addXp(100); bumpLm();
+  S.chests[gd.chest] = (S.chests[gd.chest] || 0) + 1;
+  recompute(); renderFabs(); cloudDirty = true; saveLocal();
+  spawnBurst(G.x, G.y, 60, gd.rgb, 300);
+  ripples.push({ x: G.x, y: G.y, r0: 10, r1: Math.max(W, H) * 0.8, life: 0, max: 1.2, c: gd.rgb });
+  spawnFloat(G.x, G.y - G.size, '+' + fmt(g), '255,214,140', 24);
+  toast(`${gd.name} beaten! The ${ZONES[gd.zone]} opens`, `${CHESTS[gd.chest].name}, ◆${gd.ms} and ${fmt(g)} lm. ${gd.fact}`, 'ach');
+  [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.4, 'triangle', 0.045, null, i * 0.08));
+  sfxAch(); haptic(60); shake(12);
+  if (!REDUCED) retrigger(chestFab, 'pop');
+  nextGuard = Date.now() + 8000;
+}
+function updateGuard(dt) {
+  const G = guard;
+  if (!G) return;
+  G.age += dt; G.hit = Math.max(0, G.hit - dt);
+  if (!G.leaving) {
+    G.x += (G.tx - G.x) * Math.min(1, dt * 1.6);
+    if (G.age > GUARD_TIME) {
+      G.leaving = true;
+      nextGuard = Date.now() + 60000;
+      toast(`The ${GUARDIANS[G.z].name} sank back into the dark`, 'It comes back in a minute. Bloom and Flash taps hit harder.', 'danger');
+    }
+  } else {
+    G.x += G.side * 240 * dt;          // back out the side it came from
+    if (G.won) G.y += 110 * dt;        // a beaten guardian sinks away
+    if (G.x < -G.size * 5 || G.x > W + G.size * 5 || G.y > H + G.size * 3) guard = null;
+  }
+}
+function summonGuard() {
+  const z = pendingGuard();
+  if (z < 0 || guard) return;
+  const wait = Math.ceil((nextGuard - Date.now()) / 1000);
+  if (wait > 0) { toast(`The ${GUARDIANS[z].name} is gathering strength`, `It comes back in ${wait} seconds.`); return; }
+  spawnGuard(z);
+}
+function drawGuardian(t) {
+  const G = guard;
+  if (!G) return;
+  const gd = GUARDIANS[G.z], s = G.size;
+  const x = G.x + (G.hit > 0 ? (Math.random() - 0.5) * 8 : 0), y = G.y + Math.sin(t * 1.5) * 7;
+  const face = G.x < jelly.cx ? 1 : -1;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const rg = ctx.createRadialGradient(x, y, 0, x, y, s * 2.4);
+  rg.addColorStop(0, `rgba(${gd.rgb},${0.22 + 0.08 * Math.sin(t * 3)})`); rg.addColorStop(1, `rgba(${gd.rgb},0)`);
+  ctx.fillStyle = rg; ctx.fillRect(x - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.translate(x, y);
+  const edge = G.hit > 0 ? 'rgba(255,240,240,0.95)' : `rgba(${gd.rgb},0.55)`;
+  const body = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, gd.c[0]); g.addColorStop(1, gd.c[1]); return g; };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (gd.type === 'squid') {
+    // Arms and two long feeding tentacles hang below the head.
+    for (let k = 0; k < 8; k++) {
+      const ax = (k - 3.5) * s * 0.085, w = Math.sin(t * 2.4 + k) * s * 0.12;
+      ctx.strokeStyle = gd.c[0]; ctx.lineWidth = s * 0.075;
+      ctx.beginPath(); ctx.moveTo(ax, s * 0.15); ctx.quadraticCurveTo(ax * 1.6 + w, s * 0.6, ax * 1.2 + w * 1.4, s * (0.95 + (k % 2) * 0.08)); ctx.stroke();
+    }
+    for (const sd of [-1, 1]) {
+      const w = Math.sin(t * 1.8 + sd) * s * 0.18;
+      ctx.strokeStyle = gd.c[0]; ctx.lineWidth = s * 0.045;
+      ctx.beginPath(); ctx.moveTo(sd * s * 0.1, s * 0.2); ctx.quadraticCurveTo(sd * s * 0.45 + w, s * 1.0, sd * s * 0.3 + w, s * 1.6); ctx.stroke();
+      ctx.fillStyle = gd.c[0]; ctx.beginPath(); ctx.ellipse(sd * s * 0.3 + w, s * 1.66, s * 0.08, s * 0.16, 0, 0, 6.283); ctx.fill();
+    }
+    // Mantle with fins at the tip.
+    ctx.fillStyle = body(-s * 1.7, s * 0.1);
+    ctx.beginPath(); ctx.moveTo(-s * 0.36, s * 0.05); ctx.quadraticCurveTo(-s * 0.46, -s * 0.9, 0, -s * 1.65); ctx.quadraticCurveTo(s * 0.46, -s * 0.9, s * 0.36, s * 0.05); ctx.closePath();
+    ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -s * 1.62); ctx.lineTo(-s * 0.55, -s * 1.15); ctx.lineTo(-s * 0.2, -s * 1.0); ctx.closePath(); ctx.moveTo(0, -s * 1.62); ctx.lineTo(s * 0.55, -s * 1.15); ctx.lineTo(s * 0.2, -s * 1.0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (G.z === 0) { // Humboldt squid flash red and white
+      ctx.fillStyle = `rgba(255,235,235,${Math.max(0, Math.sin(t * 7)) * 0.35})`;
+      ctx.beginPath(); ctx.moveTo(-s * 0.3, 0); ctx.quadraticCurveTo(-s * 0.38, -s * 0.85, 0, -s * 1.5); ctx.quadraticCurveTo(s * 0.38, -s * 0.85, s * 0.3, 0); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = body(-s * 0.2, s * 0.3); ctx.beginPath(); ctx.ellipse(0, s * 0.12, s * 0.3, s * 0.2, 0, 0, 6.283); ctx.fill(); ctx.stroke();
+    const er = gd.big ? s * 0.15 : s * 0.1;
+    for (const sd of [-1, 1]) {
+      ctx.fillStyle = '#e9f2f8'; ctx.beginPath(); ctx.arc(sd * s * 0.2, s * 0.1, er, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#05080c'; ctx.beginPath(); ctx.arc(sd * s * 0.2 + face * er * 0.3, s * 0.1, er * 0.55, 0, 6.283); ctx.fill();
+      if (gd.big) { ctx.strokeStyle = `rgba(${gd.rgb},${0.6 + 0.3 * Math.sin(t * 4)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sd * s * 0.2, s * 0.1, er * 1.3, 0, 6.283); ctx.stroke(); }
+    }
+  } else if (gd.type === 'angler') {
+    ctx.scale(face, 1);
+    ctx.fillStyle = body(-s, s);
+    ctx.beginPath(); ctx.ellipse(0, 0, s * 1.05, s * 0.85, 0, 0, 6.283); ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-s * 0.95, 0); ctx.lineTo(-s * 1.55, -s * 0.45); ctx.lineTo(-s * 1.55, s * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const open = 0.18 + 0.1 * Math.sin(t * 2);
+    ctx.fillStyle = '#020102'; ctx.beginPath(); ctx.moveTo(s * 0.1, s * 0.12); ctx.quadraticCurveTo(s * 0.7, s * (0.12 + open * 2), s * 1.05, s * 0.05); ctx.quadraticCurveTo(s * 0.7, s * 0.1, s * 0.1, s * 0.12); ctx.fill();
+    ctx.fillStyle = '#e8eef2';
+    for (let k = 0; k < 7; k++) { const tx = s * (0.25 + k * 0.11); ctx.beginPath(); ctx.moveTo(tx, s * 0.1); ctx.lineTo(tx + s * 0.035, s * (0.28 + (k % 2) * 0.08)); ctx.lineTo(tx + s * 0.07, s * 0.1); ctx.fill(); }
+    ctx.fillStyle = '#c9d6de'; ctx.beginPath(); ctx.arc(s * 0.5, -s * 0.28, s * 0.08, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(200,190,180,0.7)'; ctx.lineWidth = 2;
+    const lx = s * 1.35 + Math.sin(t * 1.7) * s * 0.08, ly = -s * 0.55 + Math.cos(t * 1.7) * s * 0.06;
+    ctx.beginPath(); ctx.moveTo(s * 0.3, -s * 0.78); ctx.quadraticCurveTo(s * 0.9, -s * 1.5, lx, ly); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    const lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, s * 0.5);
+    lg.addColorStop(0, `rgba(${gd.rgb},${0.85 + 0.15 * Math.sin(t * 5)})`); lg.addColorStop(1, `rgba(${gd.rgb},0)`);
+    ctx.fillStyle = lg; ctx.fillRect(lx - s * 0.5, ly - s * 0.5, s, s);
+  } else {
+    // Trench Leviathan: a long body of glowing segments, head toward the jellyfish.
+    const n = 16;
+    for (let k = n - 1; k >= 0; k--) {
+      const f = k / (n - 1), px = -face * f * s * 3.2, py = Math.sin(t * 2 - f * 5) * s * 0.35 * f, r = s * (0.42 - f * 0.28);
+      ctx.fillStyle = body(py - r, py + r); ctx.beginPath(); ctx.arc(px, py, r, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke();
+      if (k % 2 === 0) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${gd.rgb},${0.55 + 0.35 * Math.sin(t * 4 + k)})`; ctx.beginPath(); ctx.arc(px, py - r * 0.35, Math.max(1.5, r * 0.16), 0, 6.283); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    }
+    ctx.scale(face, 1);
+    ctx.fillStyle = body(-s * 0.5, s * 0.5);
+    ctx.beginPath(); ctx.ellipse(s * 0.35, 0, s * 0.62, s * 0.4, 0, 0, 6.283); ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const ey of [-0.14, 0.12]) { const eg = ctx.createRadialGradient(s * 0.62, s * ey, 0, s * 0.62, s * ey, s * 0.2); eg.addColorStop(0, `rgba(${gd.rgb},1)`); eg.addColorStop(1, `rgba(${gd.rgb},0)`); ctx.fillStyle = eg; ctx.fillRect(s * 0.42, s * ey - s * 0.2, s * 0.4, s * 0.4); }
+  }
+  ctx.restore();
+  if (!G.leaving) {
+    const bw = Math.max(110, s * 3), bx = Math.max(8, Math.min(W - bw - 8, G.x - bw / 2));
+    const top = gd.type === 'squid' ? G.y - s * 1.9 : G.y - s * 1.25;
+    const by = Math.max(hud.offsetHeight * 0.55, top) ;
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(bx, by, bw, 6);
+    ctx.fillStyle = `rgb(${gd.rgb})`; ctx.fillRect(bx, by, bw * Math.max(0, G.hp / G.max), 6);
+    ctx.font = '600 11px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,240,235,0.95)';
+    ctx.fillText(`${gd.name.toUpperCase()} · ${Math.max(0, Math.ceil(GUARD_TIME - G.age))}s`, bx + bw / 2, by - 7);
+  }
+}
+
 /* ================= specimens ================= */
 function rollSpecimen(zone) {
   const z = Math.random() < 0.6 ? zone : Math.floor(Math.random() * (zone + 1));
@@ -4403,6 +4600,12 @@ function nextStep() {
     const c = costOf(0, 1);
     return { txt: `Buy your first ${CREATURES[0].name}`, k: S.lm / c, num: `${fmtInt(Math.min(S.lm, c))} / ${fmt(c)} lm`, go: 'creatures' };
   }
+  const gz = pendingGuard();
+  if (gz >= 0) {
+    const gd = GUARDIANS[gz], wait = Math.ceil((nextGuard - Date.now()) / 1000);
+    return { txt: `Beat the ${gd.name} to go deeper`, k: guard ? 1 - guard.hp / guard.max : 0,
+      num: guard ? `${Math.max(0, Math.ceil(GUARD_TIME - guard.age))}s` : wait > 0 ? `in ${wait}s` : 'Tap to fight', go: 'guard', ready: !guard && wait <= 0 };
+  }
   if (S.blooms < 1) return { txt: 'Tap fast to fill the Bloom meter', k: S.meter, num: Math.floor(S.meter * 100) + '%', go: 'bloom' };
   if (S.upBought < 1 && unl('upgrades')) {
     const u = visibleUpgrades().sort((a, b) => a.cost - b.cost)[0];
@@ -4444,6 +4647,7 @@ nextBar.addEventListener('click', () => {
   unlockAudio();
   if (nextGo === 'chest') openChestScene();
   else if (nextGo === 'pet') openPetPanel();
+  else if (nextGo === 'guard') summonGuard();
   else if (nextGo === 'bloom') { if (!REDUCED) retrigger(elBloom, 'reveal'); toast('Bloom', 'Tap the jellyfish quickly. When the meter is full, every tap is worth ×5 for a while.'); }
   else if (nextGo) setTab(nextGo);
 });
@@ -4603,23 +4807,26 @@ function slowTick() {
   S.buffs = S.buffs.filter((b) => b.until > t);
   if (S.buffs.length !== before) { recompute(); renderBuffs(); }
   const canEvent = modal.hidden && petPanel.hidden && chestScene.hidden && document.visibilityState === 'visible';
+  const calm = canEvent && !guard;   // nothing else starts during a guardian battle
   if (depth() >= 200) {
     if (!nextWhale) scheduleWhale(true);
-    else if (!whale && canEvent && t >= nextWhale) spawnWhale();
+    else if (!whale && calm && t >= nextWhale) spawnWhale();
   }
-  if (!sparkle && canEvent && t >= nextSparkle && S.taps > 0) spawnSparkle();
+  if (!sparkle && calm && t >= nextSparkle && S.taps > 0) spawnSparkle();
   if (depth() >= 200) {
     if (!nextShoal) scheduleShoal(true);
-    else if (!shoal && !lurker && !pulse && canEvent && t >= nextShoal) spawnShoal();
+    else if (!shoal && !lurker && !pulse && calm && t >= nextShoal) spawnShoal();
   }
   if (depth() >= 1000) {
     if (!nextLurker) scheduleLurker(true);
-    else if (!lurker && !shoal && !pulse && canEvent && t >= nextLurker) spawnLurker();
+    else if (!lurker && !shoal && !pulse && calm && t >= nextLurker) spawnLurker();
   }
   if (S.taps >= 50) {
     if (!nextPulse) schedulePulse(true);
-    else if (!pulse && !lurker && !shoal && canEvent && t >= nextPulse) spawnPulse();
+    else if (!pulse && !lurker && !shoal && calm && t >= nextPulse) spawnPulse();
   }
+  const gz = pendingGuard();
+  if (gz >= 0 && !guard && !lurker && !shoal && !pulse && canEvent && t >= nextGuard) spawnGuard(gz);
   if (t - lastMoon > 30000) {
     lastMoon = t;
     const before = C.moon;
