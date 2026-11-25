@@ -116,6 +116,14 @@ That makes 10 Explorer Chest codes. Use `pouch`, `chest` or `patron`, then how m
 - **If you lose `private.pem`,** run `node tools/make-codes.mjs setup` to make a new key, then publish again. Unused old codes stop working.
 - **Keep chests earn-only.** Selling random chests for real money counts as a loot box, which some countries regulate or ban. The Explorer Chest pack is fine because its contents are fixed and shown before buying.
 
+## Weekly race (claude.ai link only)
+
+Goals → Weekly race lets everyone the game is shared with race on light gathered since Monday 00:00 UTC. Players type their own nickname; the board keeps one entry per player (`race/<player id>` in the artifact's storage) and shows the top 10 live. When a new week starts, last week's top 3 get an Abyssal, Pearl or Coral Chest and everyone else who joined a Barnacle Chest.
+
+- **Who can join:** people you share the link with at **Contributor** or higher. Viewers can watch but not join.
+- **Moderation:** only you (the owner) can change or delete someone else's entry, for example a rude nickname.
+- **The installed app** (GitHub Pages / Netlify) has no shared storage, so the card there just explains where the race runs.
+
 ## Getting into the app stores
 
 - **Google Play:** [PWABuilder](https://www.pwabuilder.com) can package the online app as an Android app. A Google Play developer account costs a one-time $25.
@@ -138,6 +146,25 @@ Checked:
   - At a normal tapping pace, everything is open after about 3–4 minutes.
   - Saves from before this change keep everything unlocked.
   - The Next line was followed from the first creature to the Challenger Deep, at 320×568, 375×812 and sideways.
+- **The review list** (all at phone size, 320×568 and 375×812):
+  - Bigger text, with every zone name still fitting the top bar.
+  - Spawn advice, save codes (copy and load), and the "?" guide.
+  - Depth records and the zone guardians:
+    - the depth gate holds;
+    - the Humboldt Squid was beaten by tapping, and depth then caught up;
+    - a timed-out guardian comes back after a minute.
+  - Bestiary golden pages, and jellyfish styles (bought and worn).
+  - The light-signal game (rounds, a wrong light, rewards, the 15-minute wait).
+  - The share picture.
+  - The Challenger Deep finale and Vent Levels.
+  - The Great Migration and Aurora Tide, with a faked December date.
+  - The weekly race, against a stand-in for claude.ai storage:
+    - rivals show;
+    - old weeks are hidden;
+    - joining works;
+    - nicknames with HTML show as plain text.
+  - A brand-new game played from the first tap through the first guardian.
+- **Not checked:** the real claude.ai storage for the race (it needs the republished link), sharing to another phone, and real dusk times in your area.
 - **Supporter packs** at phone size, with codes from a throwaway test key:
   - Real codes are accepted, even with stray spaces, line breaks or lowercase.
   - Made-up, edited and already-used codes are refused, and so is a second Patron code.
