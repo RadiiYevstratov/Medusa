@@ -4931,8 +4931,33 @@ async function openShare() {
   $('#shSave').href = shareUrl;
   const file = shareBlob && new File([shareBlob], 'lumen-abyss.png', { type: 'image/png' });
   $('#shSend').hidden = !(file && navigator.canShare && navigator.canShare({ files: [file] }));
+  // On claude.ai a plain download link does nothing, so Save only shows when claude.ai's own save is available.
+  if (inClaude()) getDownloads().then((d) => { $('#shSave').hidden = !d; });
   $('#sharePanel').hidden = false;
 }
+// claude.ai's save prompt. undefined = not asked yet, null = not available in this view.
+const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+let dlApi;
+function getDownloads() {
+  if (dlApi !== undefined) return Promise.resolve(dlApi);
+  if (!inClaude()) return Promise.resolve(dlApi = null);
+  return window.claude.use('downloads').then((d) => (dlApi = d || null), () => (dlApi = null));
+}
+$('#shSave').addEventListener('click', async (e) => {
+  if (!inClaude()) return;   // the installed app: the normal download link works
+  e.preventDefault();
+  const msg = $('#shMsg'); msg.className = 'pk-msg'; msg.textContent = '';
+  const dl = await getDownloads();
+  if (!dl || !shareBlob) { msg.textContent = 'Saving isn’t available here. Press and hold the picture to save it.'; return; }
+  try {
+    await dl.save({ filename: 'lumen-abyss.png', data: shareBlob });
+    msg.textContent = 'Picture saved.';
+  } catch (err) {
+    const code = err && err.code;
+    if (code === 'declined') return;
+    msg.textContent = code === 'rate_limited' ? 'A save prompt is already open. Try again in a moment.' : 'Saving isn’t available here. Press and hold the picture to save it.';
+  }
+});
 $('#shareBtn').addEventListener('click', openShare);
 $('#shClose').addEventListener('click', () => { $('#sharePanel').hidden = true; });
 $('#shSend').addEventListener('click', async () => {
