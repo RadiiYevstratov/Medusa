@@ -77,6 +77,24 @@ The simulator reads the real numbers from `lumen-abyss.html`. Its latest results
 | Hadal Zone (1T) | about 2 days | about 3 days |
 | Challenger Deep (1Qi) | needs a few new generations (Spawn) | same |
 
+**Measured in the real game (with every extra).** A test played a brand-new game nonstop, tapping 3 times a second, buying the best creature or upgrade every 5 seconds, and opening every chest and goal at once:
+
+| Light | Before the slow-down | Now |
+| --- | --- | --- |
+| 1 million | 0.7 min | 8.6 min |
+| 1 billion | 1.3 min | 20 min |
+| 1 trillion | 1.8 min | not reached in 20 min |
+
+### Why it used to be so fast, and the dials
+
+Rewards were measured in "minutes of your income", and they fed each other: a chest bought creatures, which made the next chest bigger, and Glow Levels and depth records kept handing out more chests. Tap boosts multiplied each other too: Sparkle Rush × Tap Frenzy × Bloom × Flash reached about 10,000× on a single tap. The fixes, each a constant in `lumen-abyss.html`:
+
+- `BURST_CAP` (0.05): a chest, goal, guardian, dragonfish, pulse or lucky sparkle adds at most 5% of the light earned this generation.
+- `CHESTS`: chest light is now 1, 4, 15 and 60 minutes of income (was 10 min, 30 min, 2 h and 8 h), with less Glow XP.
+- `FRENZY_X` and `RUSH_X` (4): Tap Frenzy and Sparkle Rush were ×10 and ×7. Bloom is ×3 (×4 with Blinding Bloom), was ×5 (×8), and its meter needs about 80 taps instead of 40.
+- Taps that add a share of lm/s give 1%, 2% and 3% (was 2%, 4% and 6%), and that share ignores Rush and other creature boosts.
+- `xpNeed`: Glow Levels need more XP, so features still open one by one (Goals about 1 min in, the Deep tab about 3–4 min in).
+
 ## Goals
 
 The Goals tab holds three long tasks, such as 800 taps, a ×150 combo or 30 shoal fish. Each pays ◆10, ◆14 or ◆18 depending on its size, about 10 minutes of light, and a Coral Chest (a Pearl Chest every fifth goal).

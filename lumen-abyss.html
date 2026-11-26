@@ -1140,11 +1140,11 @@ CREATURES.forEach((c, i) => TIERS.forEach((t, k) => UPGRADES.push({
 UPGRADES.push(
   { id: 't1', kind: 'tap', mult: 2,    cost: 100,    name: 'Brighter Bell',       desc: 'Taps give ×2 light' },
   { id: 't2', kind: 'tap', mult: 2,    cost: 2500,   pre: 't1', name: 'Luciferin Reserve',   desc: 'Taps give ×2 light' },
-  { id: 't3', kind: 'tap', pct: 0.02,  cost: 4e4,    pre: 't2', name: 'Photophore Rim',      desc: 'Each tap adds 2% of your lm/s' },
+  { id: 't3', kind: 'tap', pct: 0.01,  cost: 4e4,    pre: 't2', name: 'Photophore Rim',      desc: 'Each tap adds 1% of your lm/s' },
   { id: 't4', kind: 'tap', mult: 3,    cost: 6e5,    pre: 't3', name: 'Luciferase Catalyst', desc: 'Taps give ×3 light' },
-  { id: 't5', kind: 'tap', pct: 0.04,  cost: 2.5e7,  pre: 't4', name: 'Electric Bell',       desc: 'Each tap adds 4% of your lm/s' },
+  { id: 't5', kind: 'tap', pct: 0.02,  cost: 2.5e7,  pre: 't4', name: 'Electric Bell',       desc: 'Each tap adds 2% of your lm/s' },
   { id: 't6', kind: 'tap', mult: 5,    cost: 1e9,    pre: 't5', name: 'Living Lantern',      desc: 'Taps give ×5 light' },
-  { id: 't7', kind: 'tap', pct: 0.06,  cost: 5e10,   pre: 't6', name: 'Storm of Light',      desc: 'Each tap adds 6% of your lm/s' },
+  { id: 't7', kind: 'tap', pct: 0.03,  cost: 5e10,   pre: 't6', name: 'Storm of Light',      desc: 'Each tap adds 3% of your lm/s' },
   { id: 'g1', kind: 'global', mult: 1.5, cost: 3e4,  name: 'Warm Current',        desc: 'All creatures ×1.5' },
   { id: 'g2', kind: 'global', mult: 1.5, cost: 2e6,  pre: 'g1', name: 'Upwelling',           desc: 'All creatures ×1.5' },
   { id: 'g3', kind: 'global', mult: 2,   cost: 1e8,  pre: 'g2', name: 'Marine Snowfall',     desc: 'All creatures ×2' },
@@ -1156,7 +1156,7 @@ UPGRADES.push(
   { id: 'f3', kind: 'flash', cost: 6e7,   pre: 'f2', name: 'Counter-Shine',  desc: 'Flash taps happen 4% more often' },
   { id: 'b1', kind: 'bloom', cost: 8000,  name: 'Bloom Rhythm',   desc: 'The Bloom meter fills 40% faster' },
   { id: 'b2', kind: 'bloom', cost: 1.5e6, pre: 'b1', name: 'Long Bloom',     desc: 'Bloom lasts 12 seconds instead of 8' },
-  { id: 'b3', kind: 'bloom', cost: 2e8,   pre: 'b2', name: 'Blinding Bloom', desc: 'Bloom taps give ×8 instead of ×5' },
+  { id: 'b3', kind: 'bloom', cost: 2e8,   pre: 'b2', name: 'Blinding Bloom', desc: 'Bloom taps give ×4 instead of ×3' },
   { id: 'h1', kind: 'shoal', cost: 4e5,   name: 'Shoal Lure',      desc: 'Shoal fish give twice as much light' },
   { id: 'h2', kind: 'shoal', cost: 5e8,   pre: 'h1', name: 'Great Migration', desc: 'Shoals bring 6 extra fish' },
   { id: 's1', kind: 'sparkle', cost: 5e4, name: 'Sparkle Sense', desc: 'Sea Sparkles drift by twice as often' },
@@ -1307,10 +1307,10 @@ const petXpNeed = (lv) => Math.floor(40 * Math.pow(1.25, lv - 1));
 
 /* Chests: earned in play, cracked open with taps. Never sold for real money. */
 const CHESTS = {
-  barnacle: { name: 'Barnacle Chest', r: 'common',    light: 600,   ms: [1, 2],   snacks: [0, 1], spec: 0.15, egg: 0,    eggW: [100, 0, 0, 0],  xp: 20,  rgb: '191,243,255', c: ['#9cc0d1', '#38525f', '#d6e4ea', '#e7c67c', '#c8f6ff'] },
-  coral:    { name: 'Coral Chest',    r: 'rare',      light: 1800,  ms: [3, 5],   snacks: [1, 2], spec: 0.4,  egg: 0.06, eggW: [70, 25, 5, 0],  xp: 50,  rgb: '255,160,170', c: ['#ff9a96', '#9a2c45', '#ffd5ca', '#ffe08a', '#ffd6d6'] },
-  pearl:    { name: 'Pearl Chest',    r: 'epic',      light: 7200,  ms: [8, 12],  snacks: [2, 4], spec: 1,    egg: 0.2,  eggW: [45, 35, 17, 3], xp: 120, rgb: '214,190,255', c: ['#dccbff', '#5a4194', '#f5efff', '#ffffff', '#efe6ff'] },
-  abyss:    { name: 'Abyssal Chest',  r: 'legendary', light: 28800, ms: [20, 30], snacks: [5, 8], spec: 2,    egg: 0.45, eggW: [20, 40, 30, 10], xp: 300, rgb: '255,214,140', c: ['#ffd98a', '#7a4a12', '#fff0c4', '#2b1a05', '#fff3cf'], skin: 0.12 },
+  barnacle: { name: 'Barnacle Chest', r: 'common',    light: 60,    ms: [1, 2],   snacks: [0, 1], spec: 0.15, egg: 0,    eggW: [100, 0, 0, 0],  xp: 5,   rgb: '191,243,255', c: ['#9cc0d1', '#38525f', '#d6e4ea', '#e7c67c', '#c8f6ff'] },
+  coral:    { name: 'Coral Chest',    r: 'rare',      light: 240,   ms: [3, 5],   snacks: [1, 2], spec: 0.4,  egg: 0.06, eggW: [70, 25, 5, 0],  xp: 15,  rgb: '255,160,170', c: ['#ff9a96', '#9a2c45', '#ffd5ca', '#ffe08a', '#ffd6d6'] },
+  pearl:    { name: 'Pearl Chest',    r: 'epic',      light: 900,   ms: [8, 12],  snacks: [2, 4], spec: 1,    egg: 0.2,  eggW: [45, 35, 17, 3], xp: 40,  rgb: '214,190,255', c: ['#dccbff', '#5a4194', '#f5efff', '#ffffff', '#efe6ff'] },
+  abyss:    { name: 'Abyssal Chest',  r: 'legendary', light: 3600,  ms: [20, 30], snacks: [5, 8], spec: 2,    egg: 0.45, eggW: [20, 40, 30, 10], xp: 100, rgb: '255,214,140', c: ['#ffd98a', '#7a4a12', '#fff0c4', '#2b1a05', '#fff3cf'], skin: 0.12 },
 };
 const CHEST_IDS = ['barnacle', 'coral', 'pearl', 'abyss'];
 function chestSvg(id) {
@@ -1653,7 +1653,7 @@ const buffOn = (type) => { const t = Date.now(); return S.buffs.some((b) => b.ty
 const achCount = () => Object.keys(S.ach).length;
 const flashChance = () => 0.04 + (S.ups.f1 ? 0.03 : 0) + (S.ups.f3 ? 0.04 : 0) + C.sb.flash / 100;
 const flashMult = () => S.ups.f2 ? 12 : 8;
-const bloomFill = () => (S.ups.b1 ? 0.035 : 0.025) * (1 + C.sb.bloom / 100);
+const bloomFill = () => (S.ups.b1 ? 0.0175 : 0.0125) * (1 + C.sb.bloom / 100);
 const specLevel = (id) => { const c = S.specs[id] || 0; let lv = 0; for (const n of LV_COPIES) if (c >= n) lv++; return lv; };
 const specCount = () => SPECIES.filter((s) => S.specs[s.id] > 0).length;
 function specBonus() {
@@ -1671,7 +1671,8 @@ function specBonus() {
   return b;
 }
 const bloomDur = () => S.ups.b2 ? 12 : 8;
-const bloomMult = () => S.ups.b3 ? 8 : 5;
+const bloomMult = () => S.ups.b3 ? 4 : 3;
+const FRENZY_X = 4, RUSH_X = 4;
 
 function recompute() {
   const cm = CREATURES.map(() => 1);
@@ -1694,8 +1695,8 @@ function recompute() {
   CREATURES.forEach((c, i) => { C.each[i] = c.rate * cm[i] * gm; base += C.each[i] * S.owned[i]; });
   const elix = buffOn('elixir') ? 2 : 1;
   C.lpsNoBuff = base;
-  C.lps = base * (buffOn('rush') ? 7 : 1) * elix * (buffOn('song') ? 2 : 1) * (lurker && !lurker.leaving ? 0.5 : 1);
-  C.tap = (tm * (1 + sb.tap / 100) * perm * elix + C.lps * tp) * (buffOn('frenzy') ? 10 : 1) * (buffOn('bloom') ? bloomMult() : 1);
+  C.lps = base * (buffOn('rush') ? RUSH_X : 1) * elix * (buffOn('song') ? 2 : 1) * (lurker && !lurker.leaving ? 0.5 : 1);
+  C.tap = (tm * (1 + sb.tap / 100) * perm * elix + C.lpsNoBuff * tp) * (buffOn('frenzy') ? FRENZY_X : 1) * (buffOn('bloom') ? bloomMult() : 1);
   if (base > S.bestRate) S.bestRate = base;
 }
 function gain(v) { if (v > 0) { S.lm += v; S.runEarned += v; S.allEarned += v; } }
@@ -1737,6 +1738,11 @@ const zoneIndex = (d) => d >= 6000 ? 4 : d >= 4000 ? 3 : d >= 1000 ? 2 : d >= 20
 const pearlsDeserved = () => Math.floor(Math.sqrt(S.allEarned / 1e6));
 const pendingPearls = () => Math.max(0, pearlsDeserved() - S.pearlsEarned);
 const warpGain = (sec) => Math.max(C.lpsNoBuff * sec, C.tap * sec / 6);
+// Instant rewards (chests, goals, bosses) add at most BURST_CAP of the light earned this generation.
+// Without this cap a chest worth "15 minutes of light" early on is worth far more than everything
+// earned so far, and the rewards snowball (millions of light in two minutes).
+const BURST_CAP = 0.05;
+const capBurst = (v) => Math.min(v, 50 + S.runEarned * BURST_CAP);
 
 /* ================= audio + haptics ================= */
 let actx = null;
@@ -2505,13 +2511,13 @@ function catchSparkle() {
   const long = S.ups.s2 ? 2 : 1, r = Math.random();
   let title, sub;
   const lucky = () => {
-    const g = Math.max(C.tap * 30, Math.min(S.lm * 0.15, C.lpsNoBuff * 900)) + 15;
+    const g = capBurst(Math.max(C.tap * 30, Math.min(S.lm * 0.1, C.lpsNoBuff * 300)) + 15);
     gain(g); title = 'Lucky catch'; sub = `+${fmt(g)} lm`; bumpLm();
     spawnFloat(x, y - 20, '+' + fmt(g), '255,214,140', 22);
   };
   const stone = () => { const n = 2 + (Math.random() < 0.3 ? 1 : 0); addMs(n); title = 'Moonstone sparkle'; sub = `+◆${n} Moonstones`; spawnFloat(x, y - 20, `+◆${n}`, '214,190,255', 22); };
-  const frenzy = () => { addBuff('frenzy', 15 * long); title = 'Tap frenzy'; sub = `Taps give ×10 light for ${15 * long} seconds`; };
-  const rush = () => { addBuff('rush', 30 * long); title = 'Sparkle rush'; sub = `Creatures glow ×7 for ${30 * long} seconds`; };
+  const frenzy = () => { addBuff('frenzy', 15 * long); title = 'Tap frenzy'; sub = `Taps give ×${FRENZY_X} light for ${15 * long} seconds`; };
+  const rush = () => { addBuff('rush', 30 * long); title = 'Sparkle rush'; sub = `Creatures glow ×${RUSH_X} for ${30 * long} seconds`; };
   if (C.lpsNoBuff < 1) { if (r < 0.15) stone(); else if (r < 0.55) lucky(); else frenzy(); }
   else if (r < 0.1) stone();
   else if (r < 0.4) lucky();
@@ -3080,7 +3086,7 @@ $('#csChest').addEventListener('click', (e) => {
 function rollChest(id) {
   const ch = CHESTS[id], out = [], ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const whole = (v) => fmtInt(Math.round(v));
-  const light = warpGain(ch.light); gain(light);
+  const light = capBurst(warpGain(ch.light)); gain(light);
   out.push({ tier: 0, r: 'common', rib: 'Light', icon: ICON.current, num: light, pre: '+', f: fmt, value: '+' + fmt(light), label: 'lumens of light' });
   addXp(ch.xp);
   out.push({ tier: 1, r: 'rare', rib: 'Glow XP', icon: ICON.up, num: ch.xp, pre: '+', f: whole, value: '+' + ch.xp, label: 'Glow Level XP' });
@@ -3363,7 +3369,7 @@ function updatePulse(dt) {
 }
 function endPulse() {
   const p = pulse; pulse = null; schedulePulse(false); S.pulses++;
-  const g = Math.max(C.tap * 10, C.lpsNoBuff * 8) * (p.perfect * 3 + p.good);
+  const g = capBurst(Math.max(C.tap * 10, C.lpsNoBuff * 8) * (p.perfect * 3 + p.good));
   if (g > 0) { gain(g); bumpLm(); }
   addXp(p.perfect * 4 + p.good * 2);
   const flawless = p.perfect === p.rings.length;
@@ -3569,7 +3575,7 @@ function bumpCombo() {
 }
 
 /* ================= glow level ================= */
-const xpNeed = (lv) => Math.floor(60 * Math.pow(1.22, lv - 1));
+const xpNeed = (lv) => Math.floor(100 * Math.pow(1.24, lv - 1));
 function addXp(n) {
   if (!(n > 0)) return;
   S.xp += n;
@@ -3627,7 +3633,7 @@ function defeatLurker() {
   L.leaving = true; L.hp = 0;
   S.lurkers++;
   recompute();
-  const g = Math.max(C.lpsNoBuff * 150, C.tap * 60) * (C.moon === 'new' ? 2 : 1);
+  const g = capBurst(Math.max(C.lpsNoBuff * 150, C.tap * 60) * (C.moon === 'new' ? 2 : 1));
   gain(g); addMs(2); addXp(50); bumpLm();
   const found = Math.random() < 0.4 ? gainSpecimen(zoneIndex(depth())) : null;
   spawnBurst(L.x, L.y, 40, '255,120,120', 240);
@@ -3675,7 +3681,7 @@ function winGuard() {
   const G = guard, gd = GUARDIANS[G.z];
   G.leaving = true; G.won = true; G.hp = 0;
   S.guard[G.z] = 1;
-  const g = Math.max(C.lpsNoBuff * 300, C.tap * 120);
+  const g = capBurst(Math.max(C.lpsNoBuff * 300, C.tap * 120));
   gain(g); addMs(gd.ms); addXp(100); bumpLm();
   S.chests[gd.chest] = (S.chests[gd.chest] || 0) + 1;
   recompute(); renderFabs(); cloudDirty = true; saveLocal();
@@ -4154,7 +4160,7 @@ function bloomTick() {
   elBloom.classList.toggle('on', !!bl);
   elBloom.classList.toggle('ready', !bl && S.meter > 0.8);
 }
-const BUFF_LABEL = { rush: 'Rush ×7', frenzy: 'Frenzy ×10', elixir: 'Elixir ×2', treat: 'Treat ×3', song: 'Whale song ×2' };
+const BUFF_LABEL = { rush: 'Rush ×4', frenzy: 'Frenzy ×4', elixir: 'Elixir ×2', treat: 'Treat ×3', song: 'Whale song ×2' };
 function renderBuffs() {
   elBuffs.textContent = '';
   document.getElementById('app').classList.toggle('mode67', !!S.mode67);
@@ -4464,8 +4470,8 @@ function claimGoal(id) {
   const g = S.goals[idx];
   if (!g || !goalDone(g)) return;
   addMs(g.ms);
-  const bonus = Math.max(C.tap * 150, C.lpsNoBuff * 600); gain(bonus); bumpLm();   // about 10 min of light
-  S.goalsDone++; addXp(150);
+  const bonus = capBurst(Math.max(C.tap * 60, C.lpsNoBuff * 300)); gain(bonus); bumpLm();   // about 5 min of light
+  S.goalsDone++; addXp(60);
   addChest(S.goalsDone % 5 === 0 ? 'pearl' : 'coral', 'Goal reward');
   S.goals[idx] = { id: newId(), wait: Date.now() + GOAL_WAIT };
   toast('Goal complete', `◆${g.ms} and ${fmt(bonus)} lm. A new goal comes in 8 hours.`, 'ach');
@@ -5312,7 +5318,7 @@ nextBar.addEventListener('click', () => {
   if (nextGo === 'chest') openChestScene();
   else if (nextGo === 'pet') openPetPanel();
   else if (nextGo === 'guard') summonGuard();
-  else if (nextGo === 'bloom') { if (!REDUCED) retrigger(elBloom, 'reveal'); toast('Bloom', 'Tap the jellyfish quickly. When the meter is full, every tap is worth ×5 for a while.'); }
+  else if (nextGo === 'bloom') { if (!REDUCED) retrigger(elBloom, 'reveal'); toast('Bloom', 'Tap the jellyfish quickly. When the meter is full, every tap is worth ×3 for a while.'); }
   else if (nextGo) setTab(nextGo);
 });
 
@@ -5370,7 +5376,7 @@ function migrate() {
     n = achCount() * 5;
     if (n > 0) addMs(n);
     items.push(
-      '<li><b>Bloom meter.</b> Tap fast to fill it. During a Bloom every tap is worth ×5 and the jellyfish keeps pulsing on its own.</li>',
+      '<li><b>Bloom meter.</b> Tap fast to fill it. During a Bloom every tap is worth ×3 and the jellyfish keeps pulsing on its own.</li>',
       '<li><b>Flash taps and glowing shoals.</b> Some taps flash for ×8 light, and fish swim past from the Twilight Zone down.</li>',
       '<li><b>Goals, daily gifts and the Shop.</b> Earn Moonstones and spend them on boosts, perks and jellyfish colors.</li>');
   }
