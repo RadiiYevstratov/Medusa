@@ -252,6 +252,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prog{height:6px;border-radius:3px;background:rgba(127,233,255,.1);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fb7d6,var(--glow));transition:width .3s linear}
 .goal.done .prog i{background:linear-gradient(90deg,var(--spark),#fff3cf)}
+.goal.rest{border-style:dashed;opacity:.85}
+.goal.rest .prog i{background:linear-gradient(90deg,rgba(200,166,255,.45),var(--violet))}
 .prog.violet{background:rgba(200,166,255,.1)}
 .prog.violet i{background:linear-gradient(90deg,var(--violet),var(--glow))}
 
@@ -795,7 +797,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
             </div>
             <div id="dailyDays"></div>
           </div>
-          <h3 class="sec">Goals <span>A new one after every claim</span></h3>
+          <h3 class="sec">Goals <span>A new one 8 h after each claim</span></h3>
           <div class="stack" id="goalList"></div>
           <p class="foot" id="goalFoot"></p>
           <h3 class="sec">Weekly race <span id="raceWeek"></span></h3>
@@ -1630,8 +1632,10 @@ function sanitize(o) {
     const st = Math.floor(+o.daily.streak); f.daily.streak = Number.isFinite(st) && st > 0 ? st : 0;
   }
   if (Array.isArray(o.goals)) {
-    f.goals = o.goals.filter((g) => g && GOAL_TYPES[g.type] && Number.isFinite(+g.n) && +g.n > 0 && Number.isFinite(+g.base))
-      .slice(0, 3).map((g) => ({ id: String(g.id || Math.random().toString(36).slice(2, 8)), type: g.type, n: +g.n, base: +g.base, ms: Math.max(1, Math.min(20, +g.ms || 2)), k: Math.max(0, Math.min(CREATURES.length - 1, Math.floor(+g.k) || 0)) }));
+    f.goals = o.goals.filter((g) => g && (+g.wait > 0 || (GOAL_TYPES[g.type] && Number.isFinite(+g.n) && +g.n > 0 && Number.isFinite(+g.base))))
+      .slice(0, 3).map((g) => +g.wait > 0
+        ? { id: String(g.id || Math.random().toString(36).slice(2, 8)), wait: Math.min(+g.wait, Date.now() + 8 * 3600 * 1000) }
+        : { id: String(g.id || Math.random().toString(36).slice(2, 8)), type: g.type, n: +g.n, base: +g.base, ms: Math.max(1, Math.min(20, +g.ms || 2)), k: Math.max(0, Math.min(CREATURES.length - 1, Math.floor(+g.k) || 0)) });
   }
   const t = Date.now();
   f.buffs = Array.isArray(o.buffs) ? o.buffs.filter((b) => b && ['rush', 'frenzy', 'bloom', 'elixir', 'treat', 'song'].includes(b.type) && +b.until > t)
@@ -4414,8 +4418,21 @@ function claimDaily() {
 }
 $('#dailyBtn').addEventListener('click', () => { unlockAudio(); claimDaily(); });
 
+// Goals are long tasks. After a claim, that slot rests for GOAL_WAIT before a new goal arrives.
+const GOAL_WAIT = 8 * 3600 * 1000;   // 8 hours
+const SWAP_WAIT = 3600 * 1000;       // one swap per hour
+const GOAL_MS = [10, 14, 18];        // Moonstones for the small, medium and large size of each goal
+const GOAL_SIZES = {
+  taps: [500, 800, 1200], buyNew: [4, 6, 8], buyOld: [15, 20, 30], sparkle: [4, 6, 8], bloom: [4, 6, 8],
+  fish: [20, 30, 40], upgrade: [3, 4, 5], flash: [15, 20, 30], combo: [100, 150, 200], lurker: [3, 4, 5],
+  dive: [3, 4, 5], spec: [5, 7, 10], pulse: [15, 20, 25], chest: [3, 4, 5], petpet: [40, 60, 80], stir: [200, 300, 400],
+};
+const isWait = (g) => !!g.wait;
+const newId = () => Math.random().toString(36).slice(2, 8);
+const upgradesLeft = () => UPGRADES.filter((u) => !S.ups[u.id]).length;
 function makeGoal(exclude) {
-  const pool = ['taps', 'light', 'buy', 'bloom', 'flash', 'upgrade'];
+  const pool = ['taps', 'light', 'buy', 'bloom', 'flash'];
+  if (upgradesLeft() >= 8) pool.push('upgrade');
   if (S.taps > 0) pool.push('sparkle');
   if (depth() >= 200) pool.push('fish', 'fish');
   pool.push('combo', 'dive');
@@ -4427,54 +4444,51 @@ function makeGoal(exclude) {
   if (S.pets.length) pool.push('petpet');
   const types = pool.filter((t) => !exclude.includes(t));
   const type = types.length ? pick(types) : 'taps';
-  const g = { id: Math.random().toString(36).slice(2, 8), type, n: 1, k: 0, ms: 3, base: 0 };
-  if (type === 'taps') { g.n = pick([80, 120, 150, 200, 250]); g.ms = g.n >= 200 ? 4 : 3; }
-  else if (type === 'light') { g.n = niceNum(Math.max(300, C.lpsNoBuff * 300 + C.tap * 120)); g.ms = 3; }
+  const g = { id: newId(), type, n: 1, k: 0, ms: GOAL_MS[1], base: 0 };
+  const size = (key) => { const i = (Math.random() * 3) | 0; g.n = GOAL_SIZES[key][i]; g.ms = GOAL_MS[i]; };
+  if (type === 'light') g.n = niceNum(Math.max(3000, C.lpsNoBuff * 1800 + C.tap * 600));   // about 30 min of light plus 600 taps
   else if (type === 'buy') {
     const vis = visibleCreatureCount();
     g.k = Math.max(0, vis - 1 - ((Math.random() * Math.min(3, vis)) | 0));
-    g.n = g.k === vis - 1 && vis > 1 ? pick([2, 3, 5]) : pick([5, 10, 15]);
-    g.ms = g.n >= 10 ? 4 : 3;
+    size(g.k === vis - 1 && vis > 1 ? 'buyNew' : 'buyOld');
   }
-  else if (type === 'sparkle') { g.n = pick([1, 1, 2]); g.ms = g.n * 3; }
-  else if (type === 'bloom') { g.n = pick([1, 2, 3]); g.ms = 2 + g.n; }
-  else if (type === 'fish') { g.n = pick([5, 8, 12]); g.ms = g.n >= 10 ? 5 : 4; }
-  else if (type === 'upgrade') { g.n = pick([1, 2]); g.ms = 2 + g.n; }
-  else if (type === 'flash') { g.n = pick([3, 5, 8]); g.ms = g.n >= 8 ? 4 : 3; }
-  else if (type === 'combo') { g.n = pick([30, 50, 75]); g.ms = g.n >= 75 ? 5 : g.n >= 50 ? 4 : 3; S.peakCombo = 0; }
-  else if (type === 'lurker') { g.n = pick([1, 1, 2]); g.ms = g.n * 5; }
-  else if (type === 'dive') { g.n = pick([1, 2]); g.ms = 2 + g.n * 2; }
-  else if (type === 'spec') { g.n = pick([2, 3]); g.ms = g.n + 2; }
-  else if (type === 'pulse') { g.n = pick([4, 6, 8]); g.ms = g.n >= 8 ? 5 : g.n >= 6 ? 4 : 3; }
-  else if (type === 'chest') { g.n = pick([1, 2]); g.ms = 2 + g.n; }
-  else if (type === 'petpet') { g.n = pick([10, 15, 20]); g.ms = 3; }
-  else if (type === 'stir') { g.n = pick([40, 80, 120]); g.ms = g.n >= 80 ? 4 : 3; }
+  else size(type);
+  if (type === 'combo') S.peakCombo = 0;
   g.base = GOAL_TYPES[type].c(g);
   return g;
 }
-function ensureGoals() { while (S.goals.length < 3) S.goals.push(makeGoal(S.goals.map((g) => g.type))); }
-const goalProg = (g) => Math.max(0, Math.min(g.n, GOAL_TYPES[g.type].c(g) - g.base));
-const goalDone = (g) => goalProg(g) >= g.n;
+// Fills empty slots and turns finished waits into new goals. Returns how many goals arrived.
+function ensureGoals() {
+  const t = Date.now();
+  const active = () => S.goals.filter((g) => !isWait(g)).map((g) => g.type);
+  let added = 0;
+  S.goals.forEach((g, i) => { if (isWait(g) && t >= g.wait) { S.goals[i] = makeGoal(active()); added++; } });
+  while (S.goals.length < 3) { S.goals.push(makeGoal(active())); added++; }
+  if (added) cloudDirty = true;
+  return added;
+}
+const goalProg = (g) => isWait(g) ? 0 : Math.max(0, Math.min(g.n, GOAL_TYPES[g.type].c(g) - g.base));
+const goalDone = (g) => !isWait(g) && goalProg(g) >= g.n;
 function claimGoal(id) {
   const idx = S.goals.findIndex((g) => g.id === id);
   const g = S.goals[idx];
   if (!g || !goalDone(g)) return;
   addMs(g.ms);
-  const bonus = Math.max(C.tap * 40, C.lpsNoBuff * 120); gain(bonus); bumpLm();
-  S.goalsDone++; addXp(40);
-  addChest(S.goalsDone % 5 === 0 ? 'coral' : 'barnacle', 'Goal reward');
-  S.goals.splice(idx, 1, makeGoal(S.goals.filter((x) => x.id !== id).map((x) => x.type)));
-  toast('Goal complete', `◆${g.ms} and ${fmt(bonus)} lm`, 'ach');
+  const bonus = Math.max(C.tap * 150, C.lpsNoBuff * 600); gain(bonus); bumpLm();   // about 10 min of light
+  S.goalsDone++; addXp(150);
+  addChest(S.goalsDone % 5 === 0 ? 'pearl' : 'coral', 'Goal reward');
+  S.goals[idx] = { id: newId(), wait: Date.now() + GOAL_WAIT };
+  toast('Goal complete', `◆${g.ms} and ${fmt(bonus)} lm. A new goal comes in 8 hours.`, 'ach');
   sfxAch(); haptic(18);
-  cloudDirty = true;
+  cloudDirty = true; saveLocal();
   updateGoals(true);
 }
 function swapGoal(id) {
   if (Date.now() < S.swapAt) return;
   const idx = S.goals.findIndex((g) => g.id === id);
-  if (idx < 0) return;
-  S.goals.splice(idx, 1, makeGoal(S.goals.map((x) => x.type)));
-  S.swapAt = Date.now() + 180000;
+  if (idx < 0 || isWait(S.goals[idx])) return;
+  S.goals[idx] = makeGoal(S.goals.filter((x) => !isWait(x)).map((x) => x.type));
+  S.swapAt = Date.now() + SWAP_WAIT;
   cloudDirty = true;
   updateGoals(true);
 }
@@ -4483,6 +4497,7 @@ function updateGoals(force) {
   const d = dailyInfo();
   const swapReady = Date.now() >= S.swapAt;
   const sig = S.goals.map((g) => g.id + (goalDone(g) ? 'd' : '')).join(',') + '|' + d.ready + d.idx + '|' + swapReady;
+  const waiting = S.goals.filter(isWait).length;
   // daily card
   $('#dailyCard').classList.toggle('ready', d.ready);
   const btn = $('#dailyBtn');
@@ -4495,6 +4510,14 @@ function updateGoals(force) {
     const list = $('#goalList');
     list.textContent = ''; gRefs = [];
     for (const g of S.goals) {
+      if (isWait(g)) {
+        const card = mk('div', 'card goal rest',
+          `<div class="card-head"><span class="ico violet">${ICON.moon}</span><div class="ch-txt"><div class="name">A new goal is on its way</div><div class="sub">Each goal slot rests for 8 hours after a claim</div></div></div>` +
+          '<div class="prog"><i></i></div><div class="g-foot"><span class="g-num"></span></div>');
+        gRefs.push({ g, num: card.querySelector('.g-num'), bar: card.querySelector('.prog i') });
+        list.append(card);
+        continue;
+      }
       const T = GOAL_TYPES[g.type], done = goalDone(g);
       const card = mk('div', 'card goal' + (done ? ' done' : ''),
         `<div class="card-head"><span class="ico${done ? ' amber' : ''}">${ICON[T.icon(g)]}</span><div class="ch-txt"><div class="name"></div><div class="sub">Reward <span class="rew">◆${g.ms}</span> and a burst of light</div></div></div>` +
@@ -4522,12 +4545,19 @@ function updateGoals(force) {
       setText(r.swap, left > 0 ? `Swap in ${fmtDur(left)}` : 'Swap');
       continue;
     }
+    if (isWait(r.g)) {
+      const left = Math.max(0, r.g.wait - Date.now());
+      setText(r.num, `Arrives in ${fmtDur(Math.ceil(left / 1000))}`);
+      const w = ((1 - left / GOAL_WAIT) * 100).toFixed(1) + '%';
+      if (r.bar._w !== w) { r.bar._w = w; r.bar.style.width = w; }
+      continue;
+    }
     const p = goalProg(r.g);
     setText(r.num, r.g.type === 'light' ? `${fmt(p)} / ${fmt(r.g.n)}` : `${fmtInt(p)} / ${fmtInt(r.g.n)}`);
     const w = (p / r.g.n * 100).toFixed(1) + '%';
     if (r.bar._w !== w) { r.bar._w = w; r.bar.style.width = w; }
   }
-  setText($('#goalFoot'), `${fmtInt(S.goalsDone)} goals completed`);
+  setText($('#goalFoot'), `${fmtInt(S.goalsDone)} goal${S.goalsDone === 1 ? '' : 's'} completed` + (waiting === 3 ? '. All three are resting, so come back later.' : ''));
 }
 const goalsClaimable = () => S.goals.filter(goalDone).length + (dailyInfo().ready ? 1 : 0);
 
@@ -5026,7 +5056,7 @@ const UNLOCKS = [
     news: ['New: Upgrades', 'Make your taps and creatures stronger'] },
   { id: 'level', test: () => S.level >= 2 },
   { id: 'ms', test: () => S.msEarned > 0 },
-  { id: 'goals', tab: 'goals', how: 'Opens at Glow Level 3.', test: () => S.level >= 3, news: ['New: Goals', 'Small tasks that pay Moonstones'] },
+  { id: 'goals', tab: 'goals', how: 'Opens at Glow Level 3.', test: () => S.level >= 3, news: ['New: Goals', 'Big tasks that pay Moonstones and chests'] },
   { id: 'pet', test: () => S.level >= 4 || S.pets.length > 0 || S.eggs.length > 1, news: ['An egg drifted in!', 'Tap it to help it hatch into a pet'] },
   { id: 'shop', tab: 'shop', how: 'Opens at Glow Level 6.', test: () => S.level >= 6, news: ['New: Shop', 'Spend Moonstones on boosts, perks and colors'] },
   { id: 'deep', tab: 'deep', how: 'Opens at Glow Level 8.', test: () => S.level >= 8, news: ['New: Deep', 'Your dive log, milestones and settings'] },
@@ -5588,6 +5618,7 @@ function slowTick() {
   const affordable = vu.filter((u) => S.lm >= u.cost).length;
   const ub = $('#upBadge'); ub.hidden = affordable === 0 || !unl('upgrades'); setText(ub, String(affordable));
   if (S.tab === 'upgrades') { if (sig !== uSig) buildUpgrades(); else updateUpgrades(); }
+  if (ensureGoals() && unl('goals')) { toast('New goal', 'A fresh goal is waiting in Goals.', 'spark'); if (S.tab === 'goals') updateGoals(true); }
   const gc = goalsClaimable(), gb = $('#goBadge'); gb.hidden = gc === 0 || !unl('goals'); setText(gb, String(gc));
   if (S.tab === 'goals') updateGoals(false);
   $('#shBadge').hidden = !chestReady() || !unl('shop');

@@ -77,6 +77,14 @@ The simulator reads the real numbers from `lumen-abyss.html`. Its latest results
 | Hadal Zone (1T) | about 2 days | about 3 days |
 | Challenger Deep (1Qi) | needs a few new generations (Spawn) | same |
 
+## Goals
+
+The Goals tab holds three long tasks, such as 800 taps, a ×150 combo or 30 shoal fish. Each pays ◆10, ◆14 or ◆18 depending on its size, about 10 minutes of light, and a Coral Chest (a Pearl Chest every fifth goal).
+
+- **8-hour wait:** after a goal is claimed, its slot rests for 8 hours before a new goal appears there. A player can finish at most 3 goals every 8 hours.
+- **Swap:** a player can swap out one goal they don't like once an hour.
+- **To change the numbers:** in `lumen-abyss.html`, search for `const GOAL_WAIT` (the wait), `SWAP_WAIT`, `GOAL_MS` (the Moonstone rewards) and `GOAL_SIZES` (the targets).
+
 ## Supporter packs (taking payments)
 
 The Shop sells three packs:
